@@ -36,7 +36,7 @@
       Kanepe ve koltukların en az ön ayakları halının üstünde · halı kanepeden iki yanda 15–20 cm taşmalı · halı kenarı duvara 30–60 cm kalmalı · yatak odasında halı yatağın iki yanından ve ayak ucundan 50–60 cm taşmalı. Kanca: "Halınız salonun ortasında pul gibi mi duruyor?"
 - [x] sehpa — Orta sehpa ölçüsü nasıl seçilir? | Hasan (2026-11-27, media 18202519819383428)
       Sehpa yüksekliği kanepe oturumuyla aynı ya da 2–5 cm alçak (~40–45 cm) · uzunluğu kanepenin ~⅔'ü · kanepeyle arası 40–45 cm (diz için yer, uzanınca yetişir). Kanca: "Çay bardağını almak için kalkmak zorunda mı kalıyorsunuz?"
-- [ ] tezgah-yuksekligi — Mutfak tezgâhı kaç cm olmalı? | Piko
+- [x] tezgah-yuksekligi — Mutfak tezgâhı kaç cm olmalı? | Piko (2026-11-28, media 17904466524655386)
       Standart tezgâh 90 cm · kişiye göre: dirsek yüksekliği − 10–15 cm · tezgâh derinliği 60–65 cm · paralel mutfakta iki tezgâh arası 100–120 cm. Kanca: "Bulaşık yıkarken beliniz ağrıyorsa suç tezgâhta."
 - [ ] mutfak-ucgeni — Mutfak çalışma üçgeni | Hasan
       Evye – ocak – buzdolabı üçgeni · her kenar 120–270 cm · üç kenarın toplamı 400–790 cm · üçgenin içinden geçiş/kapı yolu geçmemeli. Kanca: "Mutfakta yemek yaparken maraton mu koşuyorsunuz?"
