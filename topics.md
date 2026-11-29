@@ -38,7 +38,7 @@
       Sehpa yüksekliği kanepe oturumuyla aynı ya da 2–5 cm alçak (~40–45 cm) · uzunluğu kanepenin ~⅔'ü · kanepeyle arası 40–45 cm (diz için yer, uzanınca yetişir). Kanca: "Çay bardağını almak için kalkmak zorunda mı kalıyorsunuz?"
 - [x] tezgah-yuksekligi — Mutfak tezgâhı kaç cm olmalı? | Piko (2026-11-28, media 17904466524655386)
       Standart tezgâh 90 cm · kişiye göre: dirsek yüksekliği − 10–15 cm · tezgâh derinliği 60–65 cm · paralel mutfakta iki tezgâh arası 100–120 cm. Kanca: "Bulaşık yıkarken beliniz ağrıyorsa suç tezgâhta."
-- [ ] mutfak-ucgeni — Mutfak çalışma üçgeni | Hasan
+- [x] mutfak-ucgeni — Mutfak çalışma üçgeni | Hasan (2026-11-29, media 18123545102056439)
       Evye – ocak – buzdolabı üçgeni · her kenar 120–270 cm · üç kenarın toplamı 400–790 cm · üçgenin içinden geçiş/kapı yolu geçmemeli. Kanca: "Mutfakta yemek yaparken maraton mu koşuyorsunuz?"
 - [ ] mutfak-adasi — Mutfak adası için kaç cm yer gerekir? | Piko
       Ada çevresinde en az 90, rahat 100–120 cm geçiş · oturmalı adada derinlik en az 90 cm, oturma tarafında 25–30 cm çıkıntı · kişi başı 60 cm genişlik. Kanca: "Ada yaptırdınız, şimdi buzdolabının kapağı açılmıyor mu?"
