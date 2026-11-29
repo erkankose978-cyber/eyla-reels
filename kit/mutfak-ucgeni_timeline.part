@@ -1,0 +1,183 @@
+// ---------- Mutfak çalışma üçgeni (cue-driven, 13 phrases) ----------
+const CU=window.CUES, S=i=>CU[i].s, E=i=>CU[i].e, at=(i,f)=>S(i)+(E(i)-S(i))*f;
+const OUT=window.OUTRO, END=window.END;
+const TXT=["Mutfakta yemek yaparken maraton mu koşuyorsunuz?", "Sorun çalışma üçgeninde.", "Evye, ocak ve buzdolabı bir üçgen oluşturmalı.", "Her kenar 120 ile 270 santim arasında olsun.", "Üç kenarın toplamı 400 ile 790 santim arasında kalmalı.", "Örneğin evyeyle ocak arası 150,", "ocakla buzdolabı 200,", "buzdolabıyla evye 180 santimse", "toplam 530; tam kararında.", "Bonus:", "üçgenin içinden kapı yolu ya da geçiş geçmesin.", "Sizin mutfağınızda üçgen kaç santim?", "Yorumlara yazın."];
+const GROUPS=[[0],[1],[2],[3],[4],[5,6],[7,8],[9,10]];
+const WT=TXT.map((s,i)=>{ const ws=s.split(' '); const tot=ws.reduce((a,w)=>a+w.length+1,0); let acc=0; return ws.map(w=>{ const t0=S(i)+(E(i)-S(i))*acc/tot; acc+=w.length+1; return [w,t0]; }); });
+function captions(t){
+  GROUPS.forEach((gr,gi)=>{
+    const t0=S(gr[0])-.08, t1= gi<GROUPS.length-1 ? S(GROUPS[gi+1][0])-.08 : S(11)-.1;
+    const a=win(t,t0,t1,.15,.12); if(a<=0) return;
+    const words=[].concat(...gr.map(i=>WT[i])); const nextT=k=> k+1<words.length? words[k+1][1] : E(gr[gr.length-1])+.2;
+    g.save(); g.globalAlpha=a; g.font='600 48px P'; g.textBaseline='middle';
+    const sp=15, ws=words.map(w=>g.measureText(w[0]).width); const lines=[[]]; let lw=0;
+    words.forEach((w,i)=>{ if(lw+ws[i]>900 && lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push(i); lw+=ws[i]+sp; });
+    const y0=1720-(lines.length-1)*38;
+    lines.forEach((ln,li)=>{ const tot=ln.reduce((s,i)=>s+ws[i],0)+sp*(ln.length-1); let x=W/2-tot/2; const y=y0+li*76;
+      ln.forEach(i=>{ const on=t>=words[i][1], cur=on && t<nextT(i);
+        if(cur){ g.fillStyle=D.gold; rr(x-10,y-34,ws[i]+20,68,15); g.fill(); }
+        g.fillStyle= cur? D.ink : (on? D.cream : 'rgba(244,237,228,.35)'); g.textAlign='left'; g.fillText(words[i][0],x,y); x+=ws[i]+sp; }); });
+    g.restore(); });
+}
+function dim(x1,y1,x2,y2,label,col,a,offx=0,offy=0){
+  if(a<=0) return; g.save(); g.globalAlpha*=a; g.strokeStyle=col; g.lineWidth=3.5; g.lineCap='round';
+  const p=eOut(clamp(a*1.2)); const mx=(x1+x2)/2, my=(y1+y2)/2; const hx=(x2-x1)/2*p, hy=(y2-y1)/2*p;
+  g.beginPath(); g.moveTo(mx-hx,my-hy); g.lineTo(mx+hx,my+hy); g.stroke();
+  const vx=y2-y1, vy=-(x2-x1), L=Math.hypot(vx,vy)||1, ux=vx/L*13, uy=vy/L*13;
+  for(const [x,y] of [[mx-hx,my-hy],[mx+hx,my+hy]]){ g.beginPath(); g.moveTo(x-ux,y-uy); g.lineTo(x+ux,y+uy); g.stroke(); }
+  g.restore(); if(label) chip(mx+offx,my+offy,label,col,a,1,25);
+}
+function cta(t){
+  const a=win(t,S(11)-.1,OUT+.1,.35,.3); if(a<=0) return; g.save(); g.globalAlpha=a;
+  const bp=eBack(prog(t,S(11),S(11)+.5)); g.save(); g.translate(540,640); g.scale(bp,bp); g.rotate(Math.sin(t*3)*.04);
+  glass(-110,-85,220,150,40,'rgba(217,181,127,.7)'); g.fillStyle='rgba(30,25,20,.86)'; g.beginPath(); g.moveTo(-30,63); g.lineTo(-62,112); g.lineTo(10,63); g.fill();
+  g.fillStyle=D.gold; for(let k=-1;k<=1;k++){ g.beginPath(); g.arc(k*50,-10,13+3*Math.max(0,Math.sin(t*6-k)),0,7); g.fill(); } g.restore();
+  headline(t,S(11),[[['Üçgeniniz','n']],[['kaç','i'],['santim?','i']]],920,80,.07);
+  g.save(); g.globalAlpha*=eOut(prog(t,S(11)+.6,S(11)+1)); g.font='italic 600 46px L'; g.fillStyle=D.gold2; g.textAlign='center'; g.fillText('___ cm',540,1110); g.restore();
+  const yA=eOut(prog(t,S(12),S(12)+.4)); if(yA>0){ g.save(); g.globalAlpha*=yA; g.font='700 50px P'; g.fillStyle=D.good; g.textAlign='center'; g.fillText('Yorumlara yazın',540,1280);
+    g.strokeStyle=D.good; g.lineWidth=7; g.lineCap='round'; const yy=1320+Math.sin(t*6)*8; g.beginPath(); g.moveTo(540,yy); g.lineTo(540,yy+60); g.moveTo(515,yy+35); g.lineTo(540,yy+62); g.lineTo(565,yy+35); g.stroke(); g.restore(); }
+  g.restore(); }
+function outro(t){
+  const p=prog(t,OUT,OUT+.7); if(p<=0) return;
+  const R=eIO(p)*Math.hypot(W,H);
+  g.save(); g.beginPath(); g.arc(W/2,960,R,0,7); g.clip();
+  const gr=g.createRadialGradient(W/2,900,50,W/2,960,1300); gr.addColorStop(0,'#3A302A'); gr.addColorStop(1,'#120F0C'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const lp_=eOut(prog(t,OUT+.45,OUT+1.3)); const L=imgs.logoW, h=lerp(380,420,lp_), w=L.width/L.height*h;
+  g.globalAlpha=lp_; g.drawImage(L,W/2-w/2,800-h/2+(1-lp_)*40,w,h);
+  const ln=eIO(prog(t,OUT+1.0,OUT+1.7)); g.globalAlpha=1; g.strokeStyle=D.gold; g.lineWidth=3; g.beginPath(); g.moveTo(W/2-140*ln,1060); g.lineTo(W/2+140*ln,1060); g.stroke();
+  const t1=eOut(prog(t,OUT+1.2,OUT+1.8)); g.globalAlpha=t1; g.font='300 46px P'; g.fillStyle=D.cream; g.textAlign='center'; g.textBaseline='middle';
+  g.letterSpacing='14px'; g.fillText('İÇ MİMARLIK',W/2+7,1130+(1-t1)*20); g.letterSpacing='0px';
+  const t2=eOut(prog(t,OUT+1.6,OUT+2.2)); g.globalAlpha=t2; g.font='700 40px P'; g.fillStyle=D.gold; g.fillText('#SantimiSantimine',W/2,1250+(1-t2)*20);
+  g.font='italic 500 36px L'; g.fillStyle='rgba(244,237,228,.8)'; g.fillText('Her gün bir iç mimarlık kuralı',W/2,1320+(1-t2)*20);
+  const t3=eOut(prog(t,OUT+2.0,OUT+2.6)); g.globalAlpha=t3*.5; g.font='400 23px P'; g.fillStyle=D.cream;
+  g.fillText('Ölçüler genel öneridir; kişiye ve modele göre değişebilir.',W/2,1640);
+  g.globalAlpha=eIn(prog(t,END-.35,END)); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.restore(); }
+
+
+
+
+// ===== top view: U-shaped kitchen plan with work triangle =====
+const K=3, KX=150, KY=470, KW=260, KH=280, CD=60;
+const PX=cm=>KX+cm*K, PY=cm=>KY+cm*K;
+const TOPC='#D8D0C4', TOPE='#B9AFA2', FLOOR='rgba(217,181,127,.07)';
+const SNK=[130,30], HOB=[230,142], FRG=[30,180], FRG_BAD=[228,238];
+function fridgePos(t){ const f=eIO(prog(t,S(1)-.1,S(1)+1.0)); return [lerp(FRG_BAD[0],FRG[0],f),lerp(FRG_BAD[1],FRG[1],f),f]; }
+function plan(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  // floor + walls
+  g.fillStyle=FLOOR; rr(PX(0),PY(0),KW*K,KH*K,8); g.fill();
+  g.strokeStyle='rgba(244,237,228,.55)'; g.lineWidth=10; g.lineCap='square';
+  g.beginPath(); g.moveTo(PX(0),PY(KH)); g.lineTo(PX(0),PY(0)); g.lineTo(PX(KW),PY(0)); g.lineTo(PX(KW),PY(KH)); g.stroke();
+  // bottom wall with door opening
+  g.beginPath(); g.moveTo(PX(0),PY(KH)); g.lineTo(PX(95),PY(KH)); g.moveTo(PX(175),PY(KH)); g.lineTo(PX(KW),PY(KH)); g.stroke();
+  g.strokeStyle='rgba(244,237,228,.25)'; g.lineWidth=3; g.beginPath(); g.arc(PX(95),PY(KH),80*K,-Math.PI/2,0); g.stroke();
+  g.beginPath(); g.moveTo(PX(95),PY(KH)); g.lineTo(PX(95),PY(KH-80)); g.stroke();
+  g.font='500 22px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText('kapı',PX(135),PY(KH)+34);
+  // counters (U)
+  g.save(); g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=16; g.shadowOffsetY=5; g.fillStyle=TOPC;
+  rr(PX(0),PY(0),KW*K,CD*K,6); g.fill(); rr(PX(0),PY(0),CD*K,150*K,6); g.fill(); rr(PX(KW-CD),PY(0),CD*K,200*K,6); g.fill(); g.restore();
+  g.fillStyle=TOPE; g.fillRect(PX(CD),PY(CD)-6,(KW-2*CD)*K,6); g.fillRect(PX(CD)-6,PY(CD),6,90*K); g.fillRect(PX(KW-CD),PY(CD),6,140*K);
+  // sink
+  const [sx,sy]=SNK; g.fillStyle='#9AA3A6'; rr(PX(sx-30),PY(sy-20),60*K,40*K,14); g.fill(); g.fillStyle='#7D8689'; rr(PX(sx-26),PY(sy-16),52*K,32*K,12); g.fill();
+  g.fillStyle='#55595B'; g.beginPath(); g.arc(PX(sx),PY(sy),7,0,7); g.fill();
+  // hob
+  const [hx,hy]=HOB; g.fillStyle='#1E1A17'; rr(PX(hx-25),PY(hy-30),50*K,60*K,10); g.fill();
+  g.strokeStyle='rgba(240,122,95,.75)'; g.lineWidth=4; for(const [a,b,r] of [[-11,-14,8],[11,-14,6],[-11,14,6],[11,14,8]]){ g.beginPath(); g.arc(PX(hx+a),PY(hy+b),r*K,0,7); g.stroke(); }
+  // fridge (on left wall, or bad position in hook)
+  const [fx,fy,ff]=fridgePos(t);
+  g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=18; g.fillStyle='#E9E4DC'; rr(PX(fx-30),PY(fy-35),60*K,70*K,10); g.fill(); g.restore();
+  g.strokeStyle='rgba(30,25,20,.25)'; g.lineWidth=3; g.beginPath(); g.moveTo(PX(fx-30),PY(fy-5)); g.lineTo(PX(fx+30),PY(fy-5)); g.stroke();
+  g.fillStyle='#9A9086'; rr(PX(fx+(ff>.5?18:-24)),PY(fy-28),4*K,18*K,4); g.fill();
+  // labels
+  g.font='600 24px P'; g.fillStyle=D.cream; g.textAlign='center';
+  g.fillStyle=D.ink; g.fillText('evye',PX(sx),PY(sy)-78); g.fillStyle=D.cream; g.fillText('ocak',PX(hx)-120,PY(hy)); g.fillText('buzdolabı',PX(fx)+(ff>.5?150:-150),PY(fy));
+  g.restore();
+}
+function edgeLabel(a,b,label,col,al,push=58){ const c=[(SNK[0]+HOB[0]+FRG[0])/3,(SNK[1]+HOB[1]+FRG[1])/3]; const m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; let vx=m[0]-c[0], vy=m[1]-c[1]; const L=Math.hypot(vx,vy)||1;
+  chip(PX(m[0])+vx/L*push,PY(m[1])+vy/L*push,label,col,al,eBack(clamp(al*1.3)),26); }
+function triangle(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const [fx,fy,ff]=fridgePos(t); const F=[fx,fy];
+  const pts=[SNK,HOB,F]; const dp=eIO(prog(t,.2,1.3));
+  const bad=ff<.5;
+  // fill
+  g.save(); g.globalAlpha*=dp*.9; g.fillStyle= bad?'rgba(240,122,95,.12)':'rgba(217,181,127,.16)';
+  g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(PX(p[0]),PY(p[1])):g.moveTo(PX(p[0]),PY(p[1]))); g.closePath(); g.fill(); g.restore();
+  // edges with highlight per phrase
+  const hl=[ win(t,S(5),S(8),.3,.3), win(t,S(6),S(8),.3,.3), win(t,S(7),S(8),.3,.3) ];
+  const all=win(t,S(3),S(4)+.05,.3,.3);
+  [[0,1],[1,2],[2,0]].forEach(([i,j],k)=>{ const a=pts[i], b=pts[j]; const len=clamp(dp*3-k,0,1); if(len<=0) return;
+    const hot=Math.max(hl[k],all);
+    g.strokeStyle= bad? D.bad : (hot>0? D.gold2 : D.gold); g.lineWidth=6+hot*3; g.setLineDash([18,12]); g.lineDashOffset=-t*40; g.lineCap='round';
+    g.beginPath(); g.moveTo(PX(a[0]),PY(a[1])); g.lineTo(PX(lerp(a[0],b[0],len)),PY(lerp(a[1],b[1],len))); g.stroke(); g.setLineDash([]); });
+  // vertex dots
+  pts.forEach(p=>{ g.fillStyle=bad?D.bad:D.gold2; g.beginPath(); g.arc(PX(p[0]),PY(p[1]),Math.max(0,10*dp+(bad?4*Math.sin(t*8):0)),0,7); g.fill(); });
+  // hook: running person between far points
+  const run=win(t,.1,S(2)+.2,.3,.3);
+  if(run>0){ const per=bad?1.4:2.6; const u=(t/per)%1; const seg=Math.floor(u*3), f=(u*3)%1; const a=pts[seg], b=pts[(seg+1)%3];
+    const x=PX(lerp(a[0],b[0],f)), y=PY(lerp(a[1],b[1],f)); g.save(); g.globalAlpha*=run;
+    g.fillStyle='#5F7F86'; g.beginPath(); g.ellipse(x,y,32,16,Math.atan2(PY(b[1])-PY(a[1]),PX(b[0])-PX(a[0]))+Math.PI/2,0,7); g.fill();
+    g.fillStyle='#3A2B22'; g.beginPath(); g.arc(x,y,12,0,7); g.fill(); g.restore(); }
+  // edge range labels (phrase 3)
+  if(all>0) [[SNK,HOB],[HOB,F],[F,SNK]].forEach(([a,b])=>edgeLabel(a,b,'120–270',D.gold2,all));
+  // example values
+  edgeLabel(SNK,HOB,'150 cm',D.gold2,hl[0]); edgeLabel(HOB,F,'200 cm',D.gold2,hl[1]); edgeLabel(F,SNK,'180 cm',D.gold2,hl[2]);
+  // centroid: perimeter
+  const cx=PX((SNK[0]+HOB[0]+F[0])/3), cy=PY((SNK[1]+HOB[1]+F[1])/3)+10;
+  const pa=win(t,S(4),S(5)-.05,.3,.3); chip(cx,cy,'Σ 400–790 cm',D.cream,pa,eBack(prog(t,S(4),S(4)+.4)),28);
+  const ta=win(t,S(8),S(9)+.1,.3,.3); chip(cx,cy,'Σ 530 cm',D.good,ta,eBack(prog(t,S(8),S(8)+.45)),32,'✓');
+  g.restore();
+}
+function traffic(t){
+  const A=win(t,S(9),S(11)+.1,.35,.3); if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const good=eIO(prog(t,at(10,.55),at(10,.55)+.8));
+  // bad path: door → straight through triangle to the sink; good path: door → around, under triangle
+  const bad=1-good;
+  if(bad>0){ g.save(); g.globalAlpha*=bad; g.strokeStyle=D.bad; g.lineWidth=8; g.setLineDash([22,14]); g.lineDashOffset=-t*90; g.lineCap='round';
+    g.beginPath(); g.moveTo(PX(135),PY(KH+20)); g.lineTo(PX(135),PY(110)); g.lineTo(PX(135),PY(70)); g.stroke(); g.setLineDash([]);
+    g.fillStyle=D.bad; g.beginPath(); g.moveTo(PX(135)-18,PY(76)); g.lineTo(PX(135),PY(62)); g.lineTo(PX(135)+18,PY(76)); g.fill();
+    g.globalAlpha*=.5+.5*Math.sin(t*9); g.strokeStyle=D.bad; g.lineWidth=5; g.beginPath(); g.arc(PX(135),PY(130),34,0,7); g.stroke(); g.restore(); }
+  if(good>0){ g.save(); g.globalAlpha*=good; g.strokeStyle=D.good; g.lineWidth=8; g.setLineDash([22,14]); g.lineDashOffset=-t*90; g.lineCap='round';
+    g.beginPath(); g.moveTo(PX(135),PY(KH+20)); g.lineTo(PX(135),PY(235)); g.quadraticCurveTo(PX(135),PY(222),PX(150),PY(222)); g.lineTo(PX(KW-75),PY(222)); g.stroke(); g.setLineDash([]); g.restore(); }
+  g.restore();
+}
+function scene(t){
+  const z=1+.02*prog(t,0,S(11));
+  g.save(); g.translate(540,900); g.scale(z,z); g.translate(-540,-900);
+  const A=win(t,0,S(11)+.15,.4,.35);
+  plan(t,A); triangle(t,A); traffic(t);
+  g.restore();
+  const CY_=1395;
+  chip(540,CY_,'Buzdolabı çok uzak: mutfakta maraton',D.bad,win(t,.8,S(1)+.3,.3,.25),eBack(prog(t,.8,1.2)),28,'✕');
+  chip(540,CY_,'Evye · ocak · buzdolabı',D.gold,win(t,S(2),S(3),.3,.3),eBack(prog(t,S(2),S(2)+.4)),30);
+  chip(540,CY_,'Geçiş üçgeni kesiyor',D.bad,win(t,S(10),at(10,.55)+.5,.3,.25),eBack(prog(t,S(10),S(10)+.4)),30,'✕');
+  chip(540,CY_,'Geçiş üçgenin dışından',D.good,win(t,at(10,.55)+.55,S(11),.3,.3),eBack(prog(t,at(10,.55)+.55,at(10,.55)+.95)),30,'✓');
+}
+function card(t){
+  const rows=[[S(3),S(4),'Her kenar','120–270 cm'],[S(4),S(5),'Üç kenarın toplamı','400–790 cm'],[S(5),S(8),'Örnek','150 + 200 + 180'],[S(8),S(9),'Toplam','530 cm ✓'],[S(9),S(11)+.1,'Bonus','geçiş üçgenden geçmesin']];
+  rows.forEach(([a,b,k,v])=>{ const al=win(t,a-.05,b,.3,.3); if(al<=0) return; g.save(); g.globalAlpha=al;
+    glass(80,1450,920,140,30); g.font='500 32px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText(k,540,1490);
+    let fs=52; g.font=`italic 700 ${fs}px L`; while(g.measureText(v).width>860 && fs>30){ fs-=2; g.font=`italic 700 ${fs}px L`; }
+    g.fillStyle=D.gold2; g.fillText(v,540,1548); g.restore(); });
+}
+const HEADS=[
+  [S(0)-.05,S(1),[[['Mutfakta','n'],['maraton','n'],['mu?','n']]]],
+  [S(1),S(3),[[['Çalışma','n']],[['üçgeni','i']]]],
+  [S(3),S(4),[[['Her','n'],['kenar','n']],[['120–270','i'],['cm','i']]]],
+  [S(4),S(5),[[['Toplam','n']],[['400–790','i'],['cm','i']]]],
+  [S(5),S(8),[[['Örnek','n']],[['150 · 200 · 180','i']]]],
+  [S(8),S(9),[[['Toplam','n'],['530','n']],[['tam','i'],['kararında','i']]]],
+  [S(9),S(11),[[['Bonus:','n'],['geçiş','n']],[['üçgenin','i'],['dışında','i']]]],
+];
+window.draw=function(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.filter='none';
+  bg(t); topBar();
+  HEADS.forEach(([a,b,lines])=>{ const h=win(t,a,b,.01,.3); if(h>0){ g.save(); g.globalAlpha=h; headline(t,a,lines,300,70); g.restore(); } });
+  scene(t); card(t); cta(t);
+  captions(t);
+  for(const tt of [S(1),S(3),S(4),S(5),S(8),S(9),S(11)]){ const p=prog(t,tt-.25,tt+.35); if(p>0&&p<1){ const x=lerp(-400,W+400,eIO(p)); const sw=g.createLinearGradient(x-260,0,x+260,0); sw.addColorStop(0,'rgba(255,230,190,0)'); sw.addColorStop(.5,'rgba(255,230,190,.16)'); sw.addColorStop(1,'rgba(255,230,190,0)'); g.fillStyle=sw; g.fillRect(0,0,W,H); } }
+  outro(t);
+  post(t);
+};
+</script></body></html>
