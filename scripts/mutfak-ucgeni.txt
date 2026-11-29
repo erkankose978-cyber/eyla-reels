@@ -1,0 +1,7 @@
+Mutfakta yemek yaparken maraton mu koşuyorsunuz? Sorun çalışma üçgeninde.
+Evye, ocak ve buzdolabı bir üçgen oluşturmalı.
+Her kenar yüz yirmi ile iki yüz yetmiş santim arasında olsun.
+Üç kenarın toplamı dört yüz ile yedi yüz doksan santim arasında kalmalı.
+Örneğin evyeyle ocak arası yüz elli, ocakla buzdolabı iki yüz, buzdolabıyla evye yüz seksen santimse toplam beş yüz otuz; tam kararında.
+Bonus: üçgenin içinden kapı yolu ya da geçiş geçmesin.
+Sizin mutfağınızda üçgen kaç santim? Yorumlara yazın.
