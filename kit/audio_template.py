@@ -113,14 +113,15 @@ sl = lambda i, f: CUES[i]['s'] + (CUES[i]['e'] - CUES[i]['s']) * f
 def thud(d=0.35):
     x = np.arange(int(d * SR)) / SR; ph = 2 * np.pi * np.cumsum(45 + 120 * np.exp(-x * 25)) / SR
     return np.sin(ph) * np.exp(-x * 10)
-add(S(0), whoosh(0.4), 0.08); add(1.0, buzz(0.25), 0.12); add(S(1)+.1, buzz(0.22), 0.11)
-add(S(2) - .1, whoosh(0.6), 0.12); add(S(3) + .2, whoosh(0.9), 0.1); add(S(3) + 1.3, chime((79, 83), 0.8), 0.18)
-add(S(4), pop(), 0.22); add(at(4, .5), tick(), 0.25)
-add(S(5) - .1, whoosh(0.6), 0.12); add(S(5) + .25, whoosh(0.9), 0.08); add(at(5, .4), tick(), 0.25)
-add(S(6) - .1, whoosh(0.6), 0.12); add(S(6) + .25, whoosh(0.9), 0.08); add(S(7), chime((79, 83), 0.8), 0.18)
-add(S(8) - .1, whoosh(0.6), 0.12); add(S(8) + .1, pop(), 0.22); add(at(8, .6), chime((76, 80, 83), 1.0), 0.16)
-add(S(9) - .1, whoosh(0.7), 0.12); add(S(9) + .5, buzz(0.22), 0.1); add(at(10, .5), chime((79, 83), 0.8), 0.18)
-add(S(11) - .1, whoosh(0.7), 0.13); add(S(11) + .2, pop(), 0.25); add(S(12) + .1, pop(), 0.3)
+add(S(0), whoosh(0.4), 0.08); add(1.0, thud(), 0.2); add(3.2, thud(), 0.18); add(S(1)+.3, whoosh(0.9), 0.1); add(S(1)+1.1, chime((79, 83), 0.8), 0.16)
+add(S(2) - .1, whoosh(0.6), 0.12); add(S(2) + .3, pop(), 0.2)
+add(S(3) - .1, whoosh(0.6), 0.1); add(S(3) + .8, tick(), 0.25)
+add(S(4) - .1, whoosh(0.6), 0.12); add(S(4) + .3, pop(), 0.22)
+add(S(5) - .1, whoosh(0.6), 0.1); add(S(5) + .6, pop(), 0.2); add(S(5) + .75, pop(), 0.2); add(S(5) + .9, pop(), 0.2)
+add(S(6) - .1, whoosh(0.6), 0.12); add(at(6, .1), tick(), 0.22); add(at(6, .3), tick(), 0.22); add(at(6, .5), tick(), 0.22)
+add(S(7) - .1, whoosh(0.6), 0.1); add(S(7) + .2, chime((79, 83), 0.8), 0.18)
+add(S(8) - .1, whoosh(0.7), 0.12); add(S(8) + .1, pop(), 0.22); add(S(9) + .5, whoosh(0.9), 0.08); add(at(9, .6), chime((76, 80, 83), 1.0), 0.16)
+add(S(10) - .1, whoosh(0.7), 0.13); add(S(10) + .2, pop(), 0.25); add(S(11) + .1, pop(), 0.3)
 add(OUTRO, whoosh(0.8), 0.1); add(OUTRO + .6, chime((72, 76, 79, 84), 1.6), 0.22)
 mix = voice + music + sfx
 st = np.stack([mix, mix], 1)
