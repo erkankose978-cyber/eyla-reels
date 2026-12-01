@@ -42,7 +42,7 @@
       Evye – ocak – buzdolabı üçgeni · her kenar 120–270 cm · üç kenarın toplamı 400–790 cm · üçgenin içinden geçiş/kapı yolu geçmemeli. Kanca: "Mutfakta yemek yaparken maraton mu koşuyorsunuz?"
 - [x] mutfak-adasi — Mutfak adası için kaç cm yer gerekir? | Piko (2026-11-30, media 18389001370227061)
       Ada çevresinde en az 90, rahat 100–120 cm geçiş · oturmalı adada derinlik en az 90 cm, oturma tarafında 25–30 cm çıkıntı · kişi başı 60 cm genişlik. Kanca: "Ada yaptırdınız, şimdi buzdolabının kapağı açılmıyor mu?"
-- [ ] gardirop — Gardırop iç ölçüleri | Hasan
+- [x] gardirop — Gardırop iç ölçüleri | Hasan (2026-12-01, media 17887150356527329)
       Derinlik 60 cm (askı için en az 55) · uzun elbise/palto askısı 160–170 cm boşluk · gömlek/ceket için 100 cm (üst üste çift askı) · raf arası 30–35 cm. Kanca: "Dolap kapağı kapanmıyorsa askı sığmıyor demektir."
 - [ ] klozet — Klozet çevresinde kaç cm boşluk kalmalı? | Piko
       Klozet merkezinden yan duvara/lavaboya en az 40, rahat 45 cm · önünde en az 60, rahat 75 cm boşluk · tuvalet kâğıtlığı yerden 60–70 cm, klozet önünden ~20 cm ileride. Kanca: "Tuvalette dizleriniz kapıya mı değiyor?"

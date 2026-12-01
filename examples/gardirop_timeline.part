@@ -1,0 +1,221 @@
+// ---------- Gardırop iç ölçüleri (cue-driven, 14 phrases) ----------
+const CU=window.CUES, S=i=>CU[i].s, E=i=>CU[i].e, at=(i,f)=>S(i)+(E(i)-S(i))*f;
+const OUT=window.OUTRO, END=window.END;
+const TXT=["Dolap kapağı kapanmıyorsa askı sığmıyor demektir.", "Gardırobun derinliği 60 santim olmalı;", "askılı bölümde en az 55 santim şart,", "yoksa omuzlar kapağa dayanır.", "Palto ve uzun elbise için askı bölümüne 160 ile 170 santim boşluk bırakın.", "Gömlek ve ceket için 100 santim yeter;", "aynı yüksekliğe üst üste iki askı sığar.", "Raflar arasında 30 ile 35 santim olsun,", "katlanmış kazaklar devrilmez.", "Bonus:", "askı borusunu derinliğin tam ortasına,", "üst raftan 5 santim aşağıya takın.", "Sizin gardırobunuz kaç santim derinlikte?", "Yorumlara yazın."];
+const GROUPS=[[0],[1],[2,3],[4],[5],[6],[7,8],[9,10],[11]];
+const WT=TXT.map((s,i)=>{ const ws=s.split(' '); const tot=ws.reduce((a,w)=>a+w.length+1,0); let acc=0; return ws.map(w=>{ const t0=S(i)+(E(i)-S(i))*acc/tot; acc+=w.length+1; return [w,t0]; }); });
+function captions(t){
+  GROUPS.forEach((gr,gi)=>{
+    const t0=S(gr[0])-.08, t1= gi<GROUPS.length-1 ? S(GROUPS[gi+1][0])-.08 : S(12)-.1;
+    const a=win(t,t0,t1,.15,.12); if(a<=0) return;
+    const words=[].concat(...gr.map(i=>WT[i])); const nextT=k=> k+1<words.length? words[k+1][1] : E(gr[gr.length-1])+.2;
+    g.save(); g.globalAlpha=a; g.font='600 48px P'; g.textBaseline='middle';
+    const sp=15, ws=words.map(w=>g.measureText(w[0]).width); const lines=[[]]; let lw=0;
+    words.forEach((w,i)=>{ if(lw+ws[i]>900 && lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push(i); lw+=ws[i]+sp; });
+    const y0=1720-(lines.length-1)*38;
+    lines.forEach((ln,li)=>{ const tot=ln.reduce((s,i)=>s+ws[i],0)+sp*(ln.length-1); let x=W/2-tot/2; const y=y0+li*76;
+      ln.forEach(i=>{ const on=t>=words[i][1], cur=on && t<nextT(i);
+        if(cur){ g.fillStyle=D.gold; rr(x-10,y-34,ws[i]+20,68,15); g.fill(); }
+        g.fillStyle= cur? D.ink : (on? D.cream : 'rgba(244,237,228,.35)'); g.textAlign='left'; g.fillText(words[i][0],x,y); x+=ws[i]+sp; }); });
+    g.restore(); });
+}
+function dim(x1,y1,x2,y2,label,col,a,offx=0,offy=0){
+  if(a<=0) return; g.save(); g.globalAlpha*=a; g.strokeStyle=col; g.lineWidth=3.5; g.lineCap='round';
+  const p=eOut(clamp(a*1.2)); const mx=(x1+x2)/2, my=(y1+y2)/2; const hx=(x2-x1)/2*p, hy=(y2-y1)/2*p;
+  g.beginPath(); g.moveTo(mx-hx,my-hy); g.lineTo(mx+hx,my+hy); g.stroke();
+  const vx=y2-y1, vy=-(x2-x1), L=Math.hypot(vx,vy)||1, ux=vx/L*13, uy=vy/L*13;
+  for(const [x,y] of [[mx-hx,my-hy],[mx+hx,my+hy]]){ g.beginPath(); g.moveTo(x-ux,y-uy); g.lineTo(x+ux,y+uy); g.stroke(); }
+  g.restore(); if(label) chip(mx+offx,my+offy,label,col,a,1,25);
+}
+function cta(t){
+  const a=win(t,S(12)-.1,OUT+.1,.35,.3); if(a<=0) return; g.save(); g.globalAlpha=a;
+  const bp=eBack(prog(t,S(12),S(12)+.5)); g.save(); g.translate(540,640); g.scale(bp,bp); g.rotate(Math.sin(t*3)*.04);
+  glass(-110,-85,220,150,40,'rgba(217,181,127,.7)'); g.fillStyle='rgba(30,25,20,.86)'; g.beginPath(); g.moveTo(-30,63); g.lineTo(-62,112); g.lineTo(10,63); g.fill();
+  g.fillStyle=D.gold; for(let k=-1;k<=1;k++){ g.beginPath(); g.arc(k*50,-10,13+3*Math.max(0,Math.sin(t*6-k)),0,7); g.fill(); } g.restore();
+  headline(t,S(12),[[['Gardırobunuz','n']],[['kaç','i'],['santim','i'],['derin?','i']]],920,80,.07);
+  g.save(); g.globalAlpha*=eOut(prog(t,S(12)+.6,S(12)+1)); g.font='italic 600 46px L'; g.fillStyle=D.gold2; g.textAlign='center'; g.fillText('___ cm',540,1110); g.restore();
+  const yA=eOut(prog(t,S(13),S(13)+.4)); if(yA>0){ g.save(); g.globalAlpha*=yA; g.font='700 50px P'; g.fillStyle=D.good; g.textAlign='center'; g.fillText('Yorumlara yazın',540,1280);
+    g.strokeStyle=D.good; g.lineWidth=7; g.lineCap='round'; const yy=1320+Math.sin(t*6)*8; g.beginPath(); g.moveTo(540,yy); g.lineTo(540,yy+60); g.moveTo(515,yy+35); g.lineTo(540,yy+62); g.lineTo(565,yy+35); g.stroke(); g.restore(); }
+  g.restore(); }
+function outro(t){
+  const p=prog(t,OUT,OUT+.7); if(p<=0) return;
+  const R=eIO(p)*Math.hypot(W,H);
+  g.save(); g.beginPath(); g.arc(W/2,960,R,0,7); g.clip();
+  const gr=g.createRadialGradient(W/2,900,50,W/2,960,1300); gr.addColorStop(0,'#3A302A'); gr.addColorStop(1,'#120F0C'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const lp_=eOut(prog(t,OUT+.45,OUT+1.3)); const L=imgs.logoW, h=lerp(380,420,lp_), w=L.width/L.height*h;
+  g.globalAlpha=lp_; g.drawImage(L,W/2-w/2,800-h/2+(1-lp_)*40,w,h);
+  const ln=eIO(prog(t,OUT+1.0,OUT+1.7)); g.globalAlpha=1; g.strokeStyle=D.gold; g.lineWidth=3; g.beginPath(); g.moveTo(W/2-140*ln,1060); g.lineTo(W/2+140*ln,1060); g.stroke();
+  const t1=eOut(prog(t,OUT+1.2,OUT+1.8)); g.globalAlpha=t1; g.font='300 46px P'; g.fillStyle=D.cream; g.textAlign='center'; g.textBaseline='middle';
+  g.letterSpacing='14px'; g.fillText('İÇ MİMARLIK',W/2+7,1130+(1-t1)*20); g.letterSpacing='0px';
+  const t2=eOut(prog(t,OUT+1.6,OUT+2.2)); g.globalAlpha=t2; g.font='700 40px P'; g.fillStyle=D.gold; g.fillText('#SantimiSantimine',W/2,1250+(1-t2)*20);
+  g.font='italic 500 36px L'; g.fillStyle='rgba(244,237,228,.8)'; g.fillText('Her gün bir iç mimarlık kuralı',W/2,1320+(1-t2)*20);
+  const t3=eOut(prog(t,OUT+2.0,OUT+2.6)); g.globalAlpha=t3*.5; g.font='400 23px P'; g.fillStyle=D.cream;
+  g.fillText('Ölçüler genel öneridir; kişiye ve modele göre değişebilir.',W/2,1640);
+  g.globalAlpha=eIn(prog(t,END-.35,END)); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.restore(); }
+
+
+
+
+// ===== side section (depth / hanger / rod) =====
+const SK=7, BX=330, TY=520, SHH=110;
+const GH=27; // garment half-width (cm) incl. fabric
+function dep(t){ return lerp(45,60,eIO(prog(t,S(1)+.1,S(1)+1.0))); }
+function section(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const d=dep(t), FX=BX+d*SK, rx=BX+d/2*SK, ry=TY+14+5*SK, bot=TY+SHH*SK;
+  // interior
+  const ig=g.createLinearGradient(0,TY,0,bot); ig.addColorStop(0,'rgba(217,181,127,.13)'); ig.addColorStop(1,'rgba(217,181,127,0)');
+  g.fillStyle=ig; g.fillRect(BX,TY,d*SK,bot-TY);
+  // back panel
+  const bg_=g.createLinearGradient(0,TY-30,0,bot); bg_.addColorStop(0,'#CDBFAE'); bg_.addColorStop(.8,'rgba(205,191,174,.8)'); bg_.addColorStop(1,'rgba(205,191,174,0)');
+  g.fillStyle=bg_; g.fillRect(BX-16,TY-40,16,bot-TY+40);
+  // top shelf
+  g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=16; g.shadowOffsetY=6; g.fillStyle='#E4D9CB'; g.fillRect(BX,TY,d*SK,14); g.restore();
+  g.fillStyle='#CDBFAE'; g.fillRect(BX-16,TY-40,d*SK+16,10);
+  g.font='500 24px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle';
+  g.save(); g.translate(BX-40,TY+300); g.rotate(-Math.PI/2); g.fillText('arka duvar',0,0); g.restore();
+  // rod bracket
+  const bon=win(t,S(9),S(12)+.2,.3,.3);
+  // hanger + garment
+  const sw=Math.sin(t*2.2)*.025;
+  g.save(); g.translate(rx,ry); g.rotate(sw);
+  // garment
+  const gp=new Path2D(); const hy=8*SK;
+  gp.moveTo(-GH*SK,hy+10); g.lineWidth=1;
+  gp.quadraticCurveTo(-GH*SK-6,hy+60*SK,-(GH+1)*SK,hy+92*SK); gp.lineTo((GH+1)*SK,hy+92*SK);
+  gp.quadraticCurveTo(GH*SK+6,hy+60*SK,GH*SK,hy+10); gp.quadraticCurveTo(0,hy-14,-GH*SK,hy+10);
+  const cg=g.createLinearGradient(0,hy,0,hy+92*SK); cg.addColorStop(0,'#9C7B5E'); cg.addColorStop(.85,'rgba(140,108,82,.85)'); cg.addColorStop(1,'rgba(140,108,82,0)');
+  g.fillStyle=cg; g.fill(gp);
+  g.strokeStyle='rgba(30,25,20,.35)'; g.lineWidth=3; g.beginPath(); g.moveTo(0,hy+4); g.lineTo(0,hy+80*SK); g.stroke();
+  // hanger
+  g.strokeStyle='#3A2B22'; g.lineWidth=7; g.lineJoin='round'; g.lineCap='round';
+  g.beginPath(); g.moveTo(-23*SK,hy+2); g.lineTo(0,hy-5*SK+6); g.lineTo(23*SK,hy+2); g.stroke();
+  g.lineWidth=4; g.strokeStyle='#C9CDD0'; g.beginPath(); g.moveTo(0,hy-5*SK+6); g.lineTo(0,-4); g.arc(-9,-4,9,0,Math.PI,true); g.stroke();
+  g.restore();
+  // rod
+  g.save(); if(bon>0){ g.shadowColor=D.gold; g.shadowBlur=30*bon*(.6+.4*Math.sin(t*8)); }
+  g.fillStyle=bon>0? D.gold2 : '#C9CDD0'; g.beginPath(); g.arc(rx,ry,11,0,7); g.fill(); g.restore();
+  g.fillStyle='#8E969A'; g.beginPath(); g.arc(rx,ry,5,0,7); g.fill();
+  // overflow + door
+  const over=(GH-d/2)*SK; const gfr=rx+GH*SK;
+  let dx=FX, bad=over>0;
+  if(bad){ dx=gfr+4+Math.sin(t*14)*2; g.save(); g.globalAlpha*=.35+.25*Math.sin(t*10); g.fillStyle=D.bad; g.fillRect(FX,ry+8*SK,gfr-FX,85*SK); g.restore(); }
+  g.save(); g.translate(dx,TY-30); g.rotate(bad? -.05:0);
+  g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=14; g.fillStyle=bad? '#E7B9AA' : '#EDE5DA'; g.fillRect(0,0,16,bot-TY+30); g.shadowColor='transparent';
+  g.strokeStyle=bad? D.bad : 'rgba(139,203,147,.9)'; g.lineWidth=3; g.strokeRect(0,0,16,bot-TY+30);
+  g.restore();
+  g.font='500 24px P'; g.fillStyle=D.muted; g.textAlign='center';
+  g.save(); g.translate(dx+46,TY+300); g.rotate(-Math.PI/2); g.fillText('kapak',0,0); g.restore();
+  // bottom fade
+  const fd=g.createLinearGradient(0,bot-160,0,bot+10); fd.addColorStop(0,'rgba(18,15,12,0)'); fd.addColorStop(1,'rgba(18,15,12,1)');
+  g.restore();
+}
+function secDims(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const d=dep(t), FX=BX+d*SK, rx=BX+d/2*SK, ry=TY+14+5*SK, Y=TY+SHH*SK-40;
+  const a1=win(t,.5,S(2),.3,.3);
+  dim(BX,Y,FX,Y,Math.round(d/5)*5+' cm', d<54? D.bad : D.good, a1, 0, 46);
+  const a2=win(t,S(2),S(4)+.1,.3,.3);
+  dim(rx-23*SK,ry+2*SK,rx+23*SK,ry+2*SK,'omuz ≈ 46 cm',D.gold2,a2,0,-48);
+  dim(BX,Y,BX+55*SK,Y,'≥ 55 cm',D.good,a2,0,46);
+  if(a2>0){ g.save(); g.globalAlpha*=a2*.8; g.strokeStyle=D.good; g.setLineDash([10,9]); g.lineWidth=3; g.beginPath(); g.moveTo(BX+55*SK,TY+20); g.lineTo(BX+55*SK,Y-10); g.stroke(); g.setLineDash([]); g.restore(); }
+  const a3=win(t,S(10),S(12)+.1,.3,.3);
+  dim(BX,ry+150,rx,ry+150,'30',D.gold2,a3,0,42);
+  dim(rx,ry+150,FX,ry+150,'30',D.gold2,a3*eOut(prog(t,S(10)+.3,S(10)+.7)),0,42);
+  const a4=win(t,S(11),S(12)+.1,.3,.3);
+  dim(rx+70,TY+14,rx+70,ry,'',D.gold2,a4); chip(rx+170,ry-14,'5 cm',D.gold2,a4,1,26);
+  g.restore();
+}
+// ===== front elevation =====
+const FK=3.6, FXO=540-105*FK, FFY=1330;
+const fx=cm=>FXO+cm*FK, fy=cm=>FFY-cm*FK;
+const CARC='#E4D9CB', INS='rgba(217,181,127,.10)';
+function garmentStrip(x,top,len,col,a,w=9){ if(a<=0) return; g.save(); g.globalAlpha*=clamp(a);
+  const L=len*FK*eOut(clamp(a)); g.strokeStyle='#C9CDD0'; g.lineWidth=2.5; g.beginPath(); g.arc(x,top-3,5,Math.PI,0); g.stroke();
+  g.fillStyle=col; rr(x-w*FK/2,top+4,w*FK,L,[10,10,6,6]); g.fill(); g.fillStyle='rgba(0,0,0,.15)'; g.fillRect(x+w*FK/2-5,top+6,4,L-6); g.restore(); }
+function sweater(x0,y0,a,col,lift=0){ if(a<=0) return; g.save(); g.globalAlpha*=clamp(a);
+  for(let k=0;k<3;k++){ const y=fy(y0)-(k+1)*7*FK+lift; g.fillStyle=shade(col,1-k*.07); rr(fx(x0),y,40*FK,6.6*FK,6); g.fill(); g.strokeStyle='rgba(0,0,0,.18)'; g.lineWidth=1.5; g.stroke(); }
+  g.restore(); }
+function front(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const act=b=> b===1? win(t,S(4),S(5),.3,.3) : b===2? win(t,S(5),S(7),.3,.3) : win(t,S(7),S(9),.3,.3);
+  // bays interior
+  [[2,70,1],[72,150,2],[152,208,3]].forEach(([a,b,k])=>{ g.fillStyle=INS; g.fillRect(fx(a),fy(210),(b-a)*FK,200*FK);
+    const h=act(k); if(h>0){ g.save(); g.globalAlpha*=h; g.fillStyle='rgba(217,181,127,.14)'; g.fillRect(fx(a),fy(210),(b-a)*FK,200*FK); g.strokeStyle=D.gold; g.lineWidth=3; g.strokeRect(fx(a)+2,fy(210)+2,(b-a)*FK-4,200*FK-4); g.restore(); } });
+  // carcass
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=30; g.shadowOffsetY=10; g.strokeStyle=CARC; g.lineWidth=2*FK; g.strokeRect(fx(1),fy(239),208*FK,238*FK); g.restore();
+  g.fillStyle=CARC;
+  g.fillRect(fx(0),fy(212),210*FK,2*FK); // top shelf
+  g.fillRect(fx(70),fy(212),2*FK,202*FK); g.fillRect(fx(150),fy(212),2*FK,202*FK);
+  g.fillStyle='#CDBFAE'; g.fillRect(fx(0),fy(10),210*FK,10*FK); // plinth
+  g.fillStyle='rgba(244,237,228,.08)'; g.fillRect(fx(2),fy(238),206*FK,26*FK);
+  g.font='500 22px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText('üst depolama',fx(105),fy(225));
+  // bay1: drawer + rod + long garments
+  g.fillStyle='#D6C9B8'; g.fillRect(fx(2),fy(40),68*FK,30*FK); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(fx(30),fy(26),12*FK,1.6*FK);
+  g.fillStyle='#C9CDD0'; g.fillRect(fx(2),fy(205)-3,68*FK,6); g.fillRect(fx(72),fy(205)-3,78*FK,6); g.fillRect(fx(72),fy(105)-3,78*FK,6);
+  const longs=[['#8C6A50',118],['#5F7F86',135],['#6E5A4A',112],['#A0785A',128],['#4E4A47',120]];
+  longs.forEach(([c,l],i)=>garmentStrip(fx(10+i*12.5),fy(205),l,c,prog(t,S(4)-.1+i*.08,S(4)+.4+i*.08)));
+  // bay2: shelf + shirts
+  g.fillStyle=CARC; g.fillRect(fx(72),fy(112),78*FK,2*FK);
+  const sh=['#E9E4DC','#9FB4C7','#D8C2A8','#7C8FA3','#E0D6C8','#B9A28A'];
+  sh.forEach((c,i)=>garmentStrip(fx(79+i*12.5),fy(205),74,c,prog(t,S(5)-.05+i*.06,S(5)+.4+i*.06),8.5));
+  sh.slice().reverse().forEach((c,i)=>garmentStrip(fx(79+i*12.5),fy(105),74,c,prog(t,S(6)-.05+i*.06,S(6)+.4+i*.06),8.5));
+  // bay3: shelves + sweaters
+  for(let k=1;k<=5;k++){ g.fillStyle=CARC; g.fillRect(fx(152),fy(10+k*33.3)-2*FK,56*FK,2*FK); }
+  const sc=['#C98F6B','#8BA38E','#D9B57F','#9C8AA8','#B7A795','#7E9AA8'];
+  for(let k=0;k<6;k++){ const a=prog(t,S(7)+k*.09,S(7)+.35+k*.09); sweater(160,10+k*33.3+(k?0:0),a,sc[k],-(1-eBack(clamp(a)))*30); }
+  g.restore();
+}
+function frontDims(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  dim(fx(-10),fy(205),fx(-10),fy(40),'160–170 cm',D.good,win(t,at(4,.35),S(5),.3,.3),0,0);
+  const a2=win(t,S(5)+.3,S(7),.3,.3);
+  dim(fx(160),fy(210),fx(160),fy(112),'100 cm',D.good,a2,0,0);
+  const a3=win(t,S(6)+.4,S(7),.3,.3);
+  dim(fx(160),fy(110),fx(160),fy(10),'100 cm',D.good,a3,0,0);
+  const a4=win(t,S(7)+.4,S(9),.3,.3);
+  dim(fx(214),fy(76.6),fx(214),fy(109.9),'30–35 cm',D.good,a4,0,0);
+  g.restore();
+}
+function scene(t){
+  const z=1+.02*prog(t,0,S(12));
+  g.save(); g.translate(540,900); g.scale(z,z); g.translate(-540,-900);
+  const A1=Math.max(win(t,0,S(4)+.15,.4,.35), win(t,S(9)-.1,S(12)+.15,.35,.35));
+  const A2=win(t,S(4)-.1,S(9)+.1,.35,.35);
+  section(t,A1); secDims(t,A1);
+  front(t,A2); frontDims(t,A2);
+  g.restore();
+  const CY_=1395;
+  chip(540,CY_,'Kapak kapanmıyor',D.bad,win(t,.6,S(1)+.6,.3,.25),eBack(prog(t,.6,1.0)),28,'✕');
+  chip(540,CY_,'60 cm: kapak rahat kapanıyor',D.good,win(t,S(1)+.8,S(2)+.1,.3,.3),eBack(prog(t,S(1)+.8,S(1)+1.2)),28,'✓');
+  chip(540,CY_,'Omuzlar kapağa değmez',D.good,win(t,S(3),S(4),.3,.3),eBack(prog(t,S(3),S(3)+.4)),28,'✓');
+  chip(540,CY_,'Üst üste iki askı',D.good,win(t,S(6)+.6,S(7),.3,.3),eBack(prog(t,S(6)+.6,S(6)+1)),28,'✓');
+  chip(540,CY_,'Kazaklar devrilmez',D.good,win(t,S(8),S(9),.3,.3),eBack(prog(t,S(8),S(8)+.4)),28,'✓');
+}
+function card(t){
+  const rows=[[S(1),S(2),'Gardırop derinliği','60 cm'],[S(2),S(4),'Askılı bölüm','en az 55 cm'],[S(4),S(5),'Palto · uzun elbise','160–170 cm'],[S(5),S(7),'Gömlek · ceket','100 cm × 2'],[S(7),S(9),'Raf arası','30–35 cm'],[S(9),S(12)+.1,'Bonus · askı borusu','ortada, raftan 5 cm aşağı']];
+  rows.forEach(([a,b,k,v])=>{ const al=win(t,a-.05,b,.3,.3); if(al<=0) return; g.save(); g.globalAlpha=al;
+    glass(80,1450,920,140,30); g.font='500 32px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText(k,540,1490);
+    let fs=52; g.font=`italic 700 ${fs}px L`; while(g.measureText(v).width>860 && fs>30){ fs-=2; g.font=`italic 700 ${fs}px L`; }
+    g.fillStyle=D.gold2; g.fillText(v,540,1548); g.restore(); });
+}
+const HEADS=[
+  [S(0)-.05,S(1),[[['Kapak','n'],['kapanmıyor','n'],['mu?','n']]]],
+  [S(1),S(4),[[['Gardırop','n'],['derinliği','n']],[['60 cm','i']]]],
+  [S(4),S(5),[[['Palto','n'],['&','n'],['elbise','n']],[['160–170 cm','i']]]],
+  [S(5),S(7),[[['Gömlek','n'],['&','n'],['ceket','n']],[['100 cm','i']]]],
+  [S(7),S(9),[[['Raf','n'],['arası','n']],[['30–35 cm','i']]]],
+  [S(9),S(12),[[['Bonus:','n'],['askı','n'],['borusu','n']],[['tam ortada','i']]]],
+];
+window.draw=function(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.filter='none';
+  bg(t); topBar();
+  HEADS.forEach(([a,b,lines])=>{ const h=win(t,a,b,.01,.3); if(h>0){ g.save(); g.globalAlpha=h; headline(t,a,lines,300,70); g.restore(); } });
+  scene(t); card(t); cta(t);
+  captions(t);
+  for(const tt of [S(1),S(4),S(5),S(7),S(9),S(12)]){ const p=prog(t,tt-.25,tt+.35); if(p>0&&p<1){ const x=lerp(-400,W+400,eIO(p)); const sw=g.createLinearGradient(x-260,0,x+260,0); sw.addColorStop(0,'rgba(255,230,190,0)'); sw.addColorStop(.5,'rgba(255,230,190,.16)'); sw.addColorStop(1,'rgba(255,230,190,0)'); g.fillStyle=sw; g.fillRect(0,0,W,H); } }
+  outro(t);
+  post(t);
+};
+</script></body></html>
