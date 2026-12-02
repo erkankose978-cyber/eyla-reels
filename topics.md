@@ -44,7 +44,7 @@
       Ada çevresinde en az 90, rahat 100–120 cm geçiş · oturmalı adada derinlik en az 90 cm, oturma tarafında 25–30 cm çıkıntı · kişi başı 60 cm genişlik. Kanca: "Ada yaptırdınız, şimdi buzdolabının kapağı açılmıyor mu?"
 - [x] gardirop — Gardırop iç ölçüleri | Hasan (2026-12-01, media 17887150356527329)
       Derinlik 60 cm (askı için en az 55) · uzun elbise/palto askısı 160–170 cm boşluk · gömlek/ceket için 100 cm (üst üste çift askı) · raf arası 30–35 cm. Kanca: "Dolap kapağı kapanmıyorsa askı sığmıyor demektir."
-- [ ] klozet — Klozet çevresinde kaç cm boşluk kalmalı? | Piko
+- [x] klozet — Klozet çevresinde kaç cm boşluk kalmalı? | Piko (2026-12-02, media 18151077220599975)
       Klozet merkezinden yan duvara/lavaboya en az 40, rahat 45 cm · önünde en az 60, rahat 75 cm boşluk · tuvalet kâğıtlığı yerden 60–70 cm, klozet önünden ~20 cm ileride. Kanca: "Tuvalette dizleriniz kapıya mı değiyor?"
 - [ ] banyo-aynasi — Banyo aynası nereye asılır? | Hasan
       Aynanın ortası göz hizasında, yerden ~150–160 cm · alt kenar lavabo/batarya üstünden 20–25 cm yukarıda · ayna genişliği lavabo dolabının enini geçmemeli. Kanca: "Aynada sadece alnınızı mı görüyorsunuz?"
