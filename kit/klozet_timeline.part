@@ -1,0 +1,212 @@
+// ---------- Klozet çevresi (cue-driven, 13 phrases) ----------
+const CU=window.CUES, S=i=>CU[i].s, E=i=>CU[i].e, at=(i,f)=>S(i)+(E(i)-S(i))*f;
+const OUT=window.OUTRO, END=window.END;
+const TXT=["Tuvalette dizleriniz kapıya mı değiyor?", "O zaman klozetin yeri yanlış.", "Klozetin merkezinden yan duvara ya da lavaboya", "en az 40, rahat 45 santim bırakın.", "Klozetin önünde en az 60,", "rahat 75 santim boşluk olsun.", "Yani 80 santim genişliğinde bir alanda", "klozet tam ortada durmalı.", "Bonus:", "tuvalet kâğıtlığını yerden 60 ile 70 santim yükseğe,", "klozetin önünden 20 santim ileriye takın.", "Sizin klozetinizin önünde kaç santim var?", "Yorumlara yazın."];
+const GROUPS=[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10]];
+const WT=TXT.map((s,i)=>{ const ws=s.split(' '); const tot=ws.reduce((a,w)=>a+w.length+1,0); let acc=0; return ws.map(w=>{ const t0=S(i)+(E(i)-S(i))*acc/tot; acc+=w.length+1; return [w,t0]; }); });
+function captions(t){
+  GROUPS.forEach((gr,gi)=>{
+    const t0=S(gr[0])-.08, t1= gi<GROUPS.length-1 ? S(GROUPS[gi+1][0])-.08 : S(11)-.1;
+    const a=win(t,t0,t1,.15,.12); if(a<=0) return;
+    const words=[].concat(...gr.map(i=>WT[i])); const nextT=k=> k+1<words.length? words[k+1][1] : E(gr[gr.length-1])+.2;
+    g.save(); g.globalAlpha=a; g.font='600 48px P'; g.textBaseline='middle';
+    const sp=15, ws=words.map(w=>g.measureText(w[0]).width); const lines=[[]]; let lw=0;
+    words.forEach((w,i)=>{ if(lw+ws[i]>900 && lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push(i); lw+=ws[i]+sp; });
+    const y0=1720-(lines.length-1)*38;
+    lines.forEach((ln,li)=>{ const tot=ln.reduce((s,i)=>s+ws[i],0)+sp*(ln.length-1); let x=W/2-tot/2; const y=y0+li*76;
+      ln.forEach(i=>{ const on=t>=words[i][1], cur=on && t<nextT(i);
+        if(cur){ g.fillStyle=D.gold; rr(x-10,y-34,ws[i]+20,68,15); g.fill(); }
+        g.fillStyle= cur? D.ink : (on? D.cream : 'rgba(244,237,228,.35)'); g.textAlign='left'; g.fillText(words[i][0],x,y); x+=ws[i]+sp; }); });
+    g.restore(); });
+}
+function dim(x1,y1,x2,y2,label,col,a,offx=0,offy=0){
+  if(a<=0) return; g.save(); g.globalAlpha*=a; g.strokeStyle=col; g.lineWidth=3.5; g.lineCap='round';
+  const p=eOut(clamp(a*1.2)); const mx=(x1+x2)/2, my=(y1+y2)/2; const hx=(x2-x1)/2*p, hy=(y2-y1)/2*p;
+  g.beginPath(); g.moveTo(mx-hx,my-hy); g.lineTo(mx+hx,my+hy); g.stroke();
+  const vx=y2-y1, vy=-(x2-x1), L=Math.hypot(vx,vy)||1, ux=vx/L*13, uy=vy/L*13;
+  for(const [x,y] of [[mx-hx,my-hy],[mx+hx,my+hy]]){ g.beginPath(); g.moveTo(x-ux,y-uy); g.lineTo(x+ux,y+uy); g.stroke(); }
+  g.restore(); if(label) chip(mx+offx,my+offy,label,col,a,1,25);
+}
+function cta(t){
+  const a=win(t,S(11)-.1,OUT+.1,.35,.3); if(a<=0) return; g.save(); g.globalAlpha=a;
+  const bp=eBack(prog(t,S(11),S(11)+.5)); g.save(); g.translate(540,640); g.scale(bp,bp); g.rotate(Math.sin(t*3)*.04);
+  glass(-110,-85,220,150,40,'rgba(217,181,127,.7)'); g.fillStyle='rgba(30,25,20,.86)'; g.beginPath(); g.moveTo(-30,63); g.lineTo(-62,112); g.lineTo(10,63); g.fill();
+  g.fillStyle=D.gold; for(let k=-1;k<=1;k++){ g.beginPath(); g.arc(k*50,-10,13+3*Math.max(0,Math.sin(t*6-k)),0,7); g.fill(); } g.restore();
+  headline(t,S(11),[[['Klozetin','n'],['önünde','n']],[['kaç','i'],['santim','i'],['var?','i']]],920,80,.07);
+  g.save(); g.globalAlpha*=eOut(prog(t,S(11)+.6,S(11)+1)); g.font='italic 600 46px L'; g.fillStyle=D.gold2; g.textAlign='center'; g.fillText('___ cm',540,1110); g.restore();
+  const yA=eOut(prog(t,S(12),S(12)+.4)); if(yA>0){ g.save(); g.globalAlpha*=yA; g.font='700 50px P'; g.fillStyle=D.good; g.textAlign='center'; g.fillText('Yorumlara yazın',540,1280);
+    g.strokeStyle=D.good; g.lineWidth=7; g.lineCap='round'; const yy=1320+Math.sin(t*6)*8; g.beginPath(); g.moveTo(540,yy); g.lineTo(540,yy+60); g.moveTo(515,yy+35); g.lineTo(540,yy+62); g.lineTo(565,yy+35); g.stroke(); g.restore(); }
+  g.restore(); }
+function outro(t){
+  const p=prog(t,OUT,OUT+.7); if(p<=0) return;
+  const R=eIO(p)*Math.hypot(W,H);
+  g.save(); g.beginPath(); g.arc(W/2,960,R,0,7); g.clip();
+  const gr=g.createRadialGradient(W/2,900,50,W/2,960,1300); gr.addColorStop(0,'#3A302A'); gr.addColorStop(1,'#120F0C'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const lp_=eOut(prog(t,OUT+.45,OUT+1.3)); const L=imgs.logoW, h=lerp(380,420,lp_), w=L.width/L.height*h;
+  g.globalAlpha=lp_; g.drawImage(L,W/2-w/2,800-h/2+(1-lp_)*40,w,h);
+  const ln=eIO(prog(t,OUT+1.0,OUT+1.7)); g.globalAlpha=1; g.strokeStyle=D.gold; g.lineWidth=3; g.beginPath(); g.moveTo(W/2-140*ln,1060); g.lineTo(W/2+140*ln,1060); g.stroke();
+  const t1=eOut(prog(t,OUT+1.2,OUT+1.8)); g.globalAlpha=t1; g.font='300 46px P'; g.fillStyle=D.cream; g.textAlign='center'; g.textBaseline='middle';
+  g.letterSpacing='14px'; g.fillText('İÇ MİMARLIK',W/2+7,1130+(1-t1)*20); g.letterSpacing='0px';
+  const t2=eOut(prog(t,OUT+1.6,OUT+2.2)); g.globalAlpha=t2; g.font='700 40px P'; g.fillStyle=D.gold; g.fillText('#SantimiSantimine',W/2,1250+(1-t2)*20);
+  g.font='italic 500 36px L'; g.fillStyle='rgba(244,237,228,.8)'; g.fillText('Her gün bir iç mimarlık kuralı',W/2,1320+(1-t2)*20);
+  const t3=eOut(prog(t,OUT+2.0,OUT+2.6)); g.globalAlpha=t3*.5; g.font='400 23px P'; g.fillStyle=D.cream;
+  g.fillText('Ölçüler genel öneridir; kişiye ve modele göre değişebilir.',W/2,1640);
+  g.globalAlpha=eIn(prog(t,END-.35,END)); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.restore(); }
+
+
+
+
+// ===== plan view (top-down WC) =====
+const PK=5.5, CX=540, BW=520;
+const TD=62; // toilet depth cm (tank+bowl)
+const FE=BW+TD*PK; // bowl front edge y
+function sideD(t){ let v=lerp(30,45,eIO(prog(t,S(2)+.4,at(3,.7)))); v=lerp(v,40,eIO(prog(t,S(6)+.2,S(6)+1.1))); return v; }
+function frontD(t){ return lerp(40,75,eIO(prog(t,S(4)+.2,at(5,.6)))); }
+function plan(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const sd=sideD(t), fd=frontD(t);
+  const LX=CX-sd*PK, RX=CX+sd*PK, DY=FE+fd*PK;
+  // floor
+  const fg=g.createLinearGradient(0,BW,0,DY); fg.addColorStop(0,'rgba(217,181,127,.14)'); fg.addColorStop(1,'rgba(217,181,127,.05)');
+  g.fillStyle=fg; g.fillRect(LX,BW,RX-LX+45*PK,DY-BW);
+  g.strokeStyle='rgba(244,237,228,.05)'; g.lineWidth=1.5;
+  for(let y=BW;y<DY;y+=30*PK/2){ g.beginPath(); g.moveTo(LX,y); g.lineTo(RX+45*PK,y); g.stroke(); }
+  // back wall
+  g.fillStyle='#CDBFAE'; g.fillRect(LX-18,BW-18,RX-LX+45*PK+36,18);
+  // left wall
+  g.fillStyle='#CDBFAE'; g.fillRect(LX-18,BW-18,18,DY-BW+36);
+  g.font='500 24px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle';
+  g.save(); g.translate(LX-44,BW+170); g.rotate(-Math.PI/2); g.fillText('yan duvar',0,0); g.restore();
+  // lavabo cabinet (right)
+  g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=18; g.shadowOffsetY=6;
+  g.fillStyle='#E4D9CB'; rr(RX,BW,45*PK,45*PK,10); g.fill(); g.restore();
+  g.fillStyle='#F4EDE4'; g.beginPath(); g.ellipse(RX+22.5*PK,BW+24*PK,16*PK,13*PK,0,0,7); g.fill();
+  g.strokeStyle='rgba(0,0,0,.15)'; g.lineWidth=2; g.stroke();
+  g.fillStyle='#8E969A'; g.beginPath(); g.arc(RX+22.5*PK,BW+24*PK,5,0,7); g.fill();
+  g.fillStyle='#C9CDD0'; g.fillRect(RX+21*PK,BW+3*PK,3*PK,8*PK);
+  g.font='500 24px P'; g.fillStyle=D.muted; g.fillText('lavabo',RX+22.5*PK,BW+45*PK+26);
+  // front wall with door
+  g.fillStyle='#CDBFAE'; g.fillRect(LX-18,DY,(CX-30*PK)-(LX-18),18); g.fillRect(CX+40*PK,DY,RX+45*PK+18-(CX+40*PK),18);
+  g.strokeStyle='rgba(244,237,228,.35)'; g.lineWidth=3; g.setLineDash([10,8]); g.beginPath(); g.moveTo(CX-30*PK,DY+9); g.lineTo(CX+40*PK,DY+9); g.stroke(); g.setLineDash([]);
+  g.font='500 24px P'; g.fillStyle=D.muted; g.fillText('kapı',CX+5*PK,DY+46);
+  // legs / knee zone
+  const kz=50, hit=FE+kz*PK>DY-2;
+  g.save();
+  const kc= hit? D.bad : D.gold;
+  g.globalAlpha*= hit? .45+.25*Math.sin(t*10) : .35;
+  g.fillStyle=kc; const kEnd=Math.min(FE+kz*PK,DY);
+  rr(CX-11*PK-9*PK,FE-10*PK,9*PK*2-8,kEnd-(FE-10*PK),[20,20,30,30]); g.fill();
+  rr(CX+11*PK-9*PK+8,FE-10*PK,9*PK*2-8,kEnd-(FE-10*PK),[20,20,30,30]); g.fill();
+  g.restore();
+  if(hit){ g.save(); g.globalAlpha*=.8+.2*Math.sin(t*12); g.strokeStyle=D.bad; g.lineWidth=6; g.beginPath(); g.moveTo(CX-24*PK,DY); g.lineTo(CX+24*PK,DY); g.stroke(); g.restore(); }
+  // toilet
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=22; g.shadowOffsetY=8;
+  g.fillStyle='#F4EDE4'; rr(CX-22*PK,BW+2,44*PK,18*PK,12); g.fill();
+  g.beginPath(); g.ellipse(CX,BW+(16+TD)/2*PK,18*PK,(TD-16)/2*PK,0,0,7); g.fill(); g.restore();
+  g.strokeStyle='rgba(0,0,0,.12)'; g.lineWidth=2; g.beginPath(); g.ellipse(CX,BW+(16+TD)/2*PK,18*PK,(TD-16)/2*PK,0,0,7); g.stroke();
+  g.fillStyle='#D8E2E6'; g.beginPath(); g.ellipse(CX,BW+(19+TD)/2*PK+6,12*PK,(TD-28)/2*PK,0,0,7); g.fill();
+  g.fillStyle='#C9CDD0'; rr(CX-5*PK,BW+6*PK,10*PK,5*PK,8); g.fill();
+  // center line
+  const cl=win(t,S(2),S(8),.4,.3);
+  if(cl>0){ g.save(); g.globalAlpha*=cl*.8; g.strokeStyle=D.gold2; g.lineWidth=2.5; g.setLineDash([14,10]); g.beginPath(); g.moveTo(CX,BW-10); g.lineTo(CX,DY-10); g.stroke(); g.setLineDash([]); g.restore(); }
+  g.restore();
+}
+function planDims(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const sd=sideD(t), fd=frontD(t);
+  const LX=CX-sd*PK, RX=CX+sd*PK, DY=FE+fd*PK, Y=BW+(TD-10)*PK;
+  const a1=win(t,S(2)+.2,S(4),.3,.3);
+  const col=sd<39.5? D.bad : D.good, lab=Math.round(sd)+' cm';
+  dim(LX,Y+30*PK,CX,Y+30*PK,lab,col,a1,0,-44);
+  dim(CX,Y+30*PK,RX,Y+30*PK,lab,col,a1*eOut(prog(t,S(2)+.5,S(2)+.9)),0,-44);
+  const a2=win(t,S(4),S(6),.3,.3);
+  const c2=fd<59.5? D.bad : D.good;
+  dim(CX+30*PK,FE,CX+30*PK,DY,Math.round(fd/5)*5+' cm',c2,a2,70,0);
+  const a3=win(t,S(6),S(8),.3,.3);
+  dim(LX,DY-34,RX,DY-34,'80 cm',D.good,a3,0,-44);
+  dim(LX,Y+12*PK,CX,Y+12*PK,'40',D.gold2,a3*eOut(prog(t,S(6)+1.1,S(6)+1.5)),0,40);
+  dim(CX,Y+12*PK,RX,Y+12*PK,'40',D.gold2,a3*eOut(prog(t,S(6)+1.1,S(6)+1.5)),0,40);
+  g.restore();
+}
+// ===== side elevation: paper holder =====
+const EK=4.6, WX=200, FY=1320;
+const ex=cm=>WX+cm*EK, ey=cm=>FY-cm*EK;
+function elev(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  // side wall tiles
+  g.fillStyle='rgba(217,181,127,.08)'; g.fillRect(ex(0),ey(150),110*EK,150*EK);
+  g.strokeStyle='rgba(244,237,228,.06)'; g.lineWidth=1.5;
+  for(let k=0;k<=150;k+=30){ g.beginPath(); g.moveTo(ex(0),ey(k)); g.lineTo(ex(110),ey(k)); g.stroke(); }
+  for(let k=0;k<=110;k+=30){ g.beginPath(); g.moveTo(ex(k),ey(0)); g.lineTo(ex(k),ey(150)); g.stroke(); }
+  // back wall + floor
+  g.fillStyle='#CDBFAE'; g.fillRect(ex(0)-18,ey(160),18,160*EK+18); g.fillRect(ex(0)-18,FY,118*EK,14);
+  g.font='500 24px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText('zemin',ex(8),FY+40);
+  // toilet profile
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=22; g.shadowOffsetY=8; g.fillStyle='#F4EDE4';
+  rr(ex(1),ey(80),18*EK,40*EK,10); g.fill();
+  const p=new Path2D(); p.moveTo(ex(4),ey(42)); p.lineTo(ex(TD),ey(42)); p.quadraticCurveTo(ex(TD+1),ey(30),ex(TD-12),ey(22));
+  p.quadraticCurveTo(ex(40),ey(14),ex(40),ey(0)); p.lineTo(ex(16),ey(0)); p.quadraticCurveTo(ex(16),ey(24),ex(4),ey(30)); p.closePath(); g.fill(p); g.restore();
+  g.fillStyle='#E4D9CB'; rr(ex(6),ey(44),(TD-5)*EK,3*EK,6); g.fill();
+  g.fillStyle='#C9CDD0'; rr(ex(6),ey(83),12*EK,3*EK,4); g.fill();
+  // holder
+  const hp=eBack(prog(t,S(9)+.2,S(9)+.7)); if(hp>0){
+    const hx=ex(TD+20), hy=ey(65);
+    g.save(); g.translate(hx,hy); g.scale(hp,hp);
+    const glow=win(t,S(9)+.2,S(11),.3,.3); g.shadowColor=D.gold; g.shadowBlur=26*glow*(.6+.4*Math.sin(t*7));
+    g.fillStyle='#F4EDE4'; g.beginPath(); g.arc(0,0,6*EK,0,7); g.fill(); g.shadowBlur=0;
+    g.fillStyle='#D8CFC4'; g.beginPath(); g.arc(0,0,2.4*EK,0,7); g.fill();
+    g.fillStyle='#F4EDE4'; g.fillRect(-1,6*EK-4,5*EK,10*EK); // hanging sheet
+    g.strokeStyle='#8E969A'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(-7*EK,-1*EK); g.lineTo(0,0); g.stroke();
+    g.restore(); }
+  g.restore();
+}
+function elevDims(t,A){
+  if(A<=0) return; g.save(); g.globalAlpha*=A;
+  const a1=win(t,at(9,.45),S(11),.3,.3);
+  dim(ex(TD+38),ey(0),ex(TD+38),ey(65),'60–70 cm',D.good,a1,0,0);
+  const a2=win(t,S(10)+.2,S(11),.3,.3);
+  if(a2>0){ g.save(); g.globalAlpha*=a2*.8; g.strokeStyle=D.good; g.setLineDash([10,9]); g.lineWidth=3; g.beginPath(); g.moveTo(ex(TD),ey(42)); g.lineTo(ex(TD),ey(98)); g.stroke(); g.setLineDash([]); g.restore(); }
+  dim(ex(TD),ey(92),ex(TD+20),ey(92),'20 cm',D.good,a2,0,-46);
+  g.restore();
+}
+function scene(t){
+  const z=1+.02*prog(t,0,S(11));
+  g.save(); g.translate(540,900); g.scale(z,z); g.translate(-540,-900);
+  const A1=win(t,0,S(8)+.15,.4,.35);
+  const A2=win(t,S(8)-.1,S(11)+.15,.35,.35);
+  plan(t,A1); planDims(t,A1);
+  elev(t,A2); elevDims(t,A2);
+  g.restore();
+  const CY_=1395;
+  chip(540,CY_,'Dizler kapıya değiyor',D.bad,win(t,.6,S(2)+.3,.3,.25),eBack(prog(t,.6,1.0)),28,'✕');
+  chip(540,CY_,'Dirsekler duvara çarpmaz',D.good,win(t,at(3,.5),S(4),.3,.3),eBack(prog(t,at(3,.5),at(3,.5)+.4)),28,'✓');
+  chip(540,CY_,'Dizler rahat, kapı açılır',D.good,win(t,at(5,.5),S(6),.3,.3),eBack(prog(t,at(5,.5),at(5,.5)+.4)),28,'✓');
+  chip(540,CY_,'Klozet tam ortada',D.good,win(t,S(7),S(8),.3,.3),eBack(prog(t,S(7),S(7)+.4)),28,'✓');
+  chip(540,CY_,'Elinizi uzatınca yetişir',D.good,win(t,at(10,.5),S(11),.3,.3),eBack(prog(t,at(10,.5),at(10,.5)+.4)),28,'✓');
+}
+function card(t){
+  const rows=[[S(2),S(4),'Merkezden yan duvar / lavabo','en az 40 · rahat 45 cm'],[S(4),S(6),'Klozetin önü','en az 60 · rahat 75 cm'],[S(6),S(8),'Toplam genişlik','80 cm · klozet ortada'],[S(8),S(11)+.1,'Bonus · kâğıtlık','yerden 60–70 cm · 20 cm ileride']];
+  rows.forEach(([a,b,k,v])=>{ const al=win(t,a-.05,b,.3,.3); if(al<=0) return; g.save(); g.globalAlpha=al;
+    glass(80,1450,920,140,30); g.font='500 32px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText(k,540,1490);
+    let fs=52; g.font=`italic 700 ${fs}px L`; while(g.measureText(v).width>860 && fs>30){ fs-=2; g.font=`italic 700 ${fs}px L`; }
+    g.fillStyle=D.gold2; g.fillText(v,540,1548); g.restore(); });
+}
+const HEADS=[
+  [S(0)-.05,S(2),[[['Dizler','n'],['kapıda','n'],['mı?','n']]]],
+  [S(2),S(4),[[['Yan','n'],['mesafe','n']],[['40–45 cm','i']]]],
+  [S(4),S(6),[[['Klozetin','n'],['önü','n']],[['60–75 cm','i']]]],
+  [S(6),S(8),[[['Toplam','n'],['genişlik','n']],[['80 cm','i']]]],
+  [S(8),S(11),[[['Bonus:','n'],['kâğıtlık','n']],[['60–70 cm','i']]]],
+];
+window.draw=function(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.filter='none';
+  bg(t); topBar();
+  HEADS.forEach(([a,b,lines])=>{ const h=win(t,a,b,.01,.3); if(h>0){ g.save(); g.globalAlpha=h; headline(t,a,lines,300,70); g.restore(); } });
+  scene(t); card(t); cta(t);
+  captions(t);
+  for(const tt of [S(2),S(4),S(6),S(8),S(11)]){ const p=prog(t,tt-.25,tt+.35); if(p>0&&p<1){ const x=lerp(-400,W+400,eIO(p)); const sw=g.createLinearGradient(x-260,0,x+260,0); sw.addColorStop(0,'rgba(255,230,190,0)'); sw.addColorStop(.5,'rgba(255,230,190,.16)'); sw.addColorStop(1,'rgba(255,230,190,0)'); g.fillStyle=sw; g.fillRect(0,0,W,H); } }
+  outro(t);
+  post(t);
+};
+</script></body></html>
