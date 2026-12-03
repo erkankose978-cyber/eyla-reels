@@ -46,7 +46,7 @@
       Derinlik 60 cm (askı için en az 55) · uzun elbise/palto askısı 160–170 cm boşluk · gömlek/ceket için 100 cm (üst üste çift askı) · raf arası 30–35 cm. Kanca: "Dolap kapağı kapanmıyorsa askı sığmıyor demektir."
 - [x] klozet — Klozet çevresinde kaç cm boşluk kalmalı? | Piko (2026-12-02, media 18151077220599975)
       Klozet merkezinden yan duvara/lavaboya en az 40, rahat 45 cm · önünde en az 60, rahat 75 cm boşluk · tuvalet kâğıtlığı yerden 60–70 cm, klozet önünden ~20 cm ileride. Kanca: "Tuvalette dizleriniz kapıya mı değiyor?"
-- [ ] banyo-aynasi — Banyo aynası nereye asılır? | Hasan
+- [x] banyo-aynasi — Banyo aynası nereye asılır? | Hasan (2026-12-03, media 18103636415240558)
       Aynanın ortası göz hizasında, yerden ~150–160 cm · alt kenar lavabo/batarya üstünden 20–25 cm yukarıda · ayna genişliği lavabo dolabının enini geçmemeli. Kanca: "Aynada sadece alnınızı mı görüyorsunuz?"
 - [ ] kapi-olculeri — Kapı ölçüleri ve kol yüksekliği | Piko
       İç kapı genişliği 80–90 cm (banyo 70–80) · yükseklik 200–210 cm · kapı kolu yerden 100–105 cm · eşya taşımak için en az 80 cm net geçiş. Kanca: "Buzdolabı kapıdan geçmedi mi? Ölçü baştan yanlış."
