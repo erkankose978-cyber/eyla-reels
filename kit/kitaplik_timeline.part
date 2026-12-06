@@ -1,0 +1,174 @@
+// ---------- Kitaplık (cue-driven, 13 phrases) ----------
+const CU=window.CUES, S=i=>CU[i].s, E=i=>CU[i].e, at=(i,f)=>S(i)+(E(i)-S(i))*f;
+const OUT=window.OUTRO, END=window.END;
+const TXT=["Kitaplığınızın rafları ortadan mı çöktü?", "Sorun rafın uzunluğunda.", "18 milimetre suntada raf açıklığı", "en fazla 80 ile 90 santim olmalı;", "daha uzunsa araya dikme koyun.", "Raf derinliği 25 ile 30 santim yeterli.", "Raflar arası 30 ile 35 santim;", "büyük kitaplar ve albümler için 38 ile 40 santim bırakın.", "Bonus:", "en üst rafı 180 ile 190 santimde bitirin,", "merdivensiz uzanın.", "Sizin kitaplığınızın rafları kaç santim?", "Yorumlara yazın."];
+const GROUPS=[[0],[1],[2,3],[4],[5],[6],[7],[8,9],[10]];
+const WT=TXT.map((s,i)=>{ const ws=s.split(' '); const tot=ws.reduce((a,w)=>a+w.length+1,0); let acc=0; return ws.map(w=>{ const t0=S(i)+(E(i)-S(i))*acc/tot; acc+=w.length+1; return [w,t0]; }); });
+function captions(t){
+  GROUPS.forEach((gr,gi)=>{
+    const t0=S(gr[0])-.08, t1= gi<GROUPS.length-1 ? S(GROUPS[gi+1][0])-.08 : S(11)-.1;
+    const a=win(t,t0,t1,.15,.12); if(a<=0) return;
+    const words=[].concat(...gr.map(i=>WT[i])); const nextT=k=> k+1<words.length? words[k+1][1] : E(gr[gr.length-1])+.2;
+    g.save(); g.globalAlpha=a; g.font='600 48px P'; g.textBaseline='middle';
+    const sp=15, ws=words.map(w=>g.measureText(w[0]).width); const lines=[[]]; let lw=0;
+    words.forEach((w,i)=>{ if(lw+ws[i]>900 && lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push(i); lw+=ws[i]+sp; });
+    const y0=1720-(lines.length-1)*38;
+    lines.forEach((ln,li)=>{ const tot=ln.reduce((s,i)=>s+ws[i],0)+sp*(ln.length-1); let x=W/2-tot/2; const y=y0+li*76;
+      ln.forEach(i=>{ const on=t>=words[i][1], cur=on && t<nextT(i);
+        if(cur){ g.fillStyle=D.gold; rr(x-10,y-34,ws[i]+20,68,15); g.fill(); }
+        g.fillStyle= cur? D.ink : (on? D.cream : 'rgba(244,237,228,.35)'); g.textAlign='left'; g.fillText(words[i][0],x,y); x+=ws[i]+sp; }); });
+    g.restore(); });
+}
+function dim(x1,y1,x2,y2,label,col,a,offx=0,offy=0){
+  if(a<=0) return; g.save(); g.globalAlpha*=a; g.strokeStyle=col; g.lineWidth=3.5; g.lineCap='round';
+  const p=eOut(clamp(a*1.2)); const mx=(x1+x2)/2, my=(y1+y2)/2; const hx=(x2-x1)/2*p, hy=(y2-y1)/2*p;
+  g.beginPath(); g.moveTo(mx-hx,my-hy); g.lineTo(mx+hx,my+hy); g.stroke();
+  const vx=y2-y1, vy=-(x2-x1), L=Math.hypot(vx,vy)||1, ux=vx/L*13, uy=vy/L*13;
+  for(const [x,y] of [[mx-hx,my-hy],[mx+hx,my+hy]]){ g.beginPath(); g.moveTo(x-ux,y-uy); g.lineTo(x+ux,y+uy); g.stroke(); }
+  g.restore(); if(label) chip(mx+offx,my+offy,label,col,a,1,25);
+}
+function cta(t){
+  const a=win(t,S(11)-.1,OUT+.1,.35,.3); if(a<=0) return; g.save(); g.globalAlpha=a;
+  const bp=eBack(prog(t,S(11),S(11)+.5)); g.save(); g.translate(540,640); g.scale(bp,bp); g.rotate(Math.sin(t*3)*.04);
+  glass(-110,-85,220,150,40,'rgba(217,181,127,.7)'); g.fillStyle='rgba(30,25,20,.86)'; g.beginPath(); g.moveTo(-30,63); g.lineTo(-62,112); g.lineTo(10,63); g.fill();
+  g.fillStyle=D.gold; for(let k=-1;k<=1;k++){ g.beginPath(); g.arc(k*50,-10,13+3*Math.max(0,Math.sin(t*6-k)),0,7); g.fill(); } g.restore();
+  headline(t,S(11),[[['Raflarınız','n']],[['kaç','i'],['santim?','i']]],920,80,.07);
+  g.save(); g.globalAlpha*=eOut(prog(t,S(11)+.6,S(11)+1)); g.font='italic 600 46px L'; g.fillStyle=D.gold2; g.textAlign='center'; g.fillText('___ cm',540,1110); g.restore();
+  const yA=eOut(prog(t,S(12),S(12)+.4)); if(yA>0){ g.save(); g.globalAlpha*=yA; g.font='700 50px P'; g.fillStyle=D.good; g.textAlign='center'; g.fillText('Yorumlara yazın',540,1280);
+    g.strokeStyle=D.good; g.lineWidth=7; g.lineCap='round'; const yy=1320+Math.sin(t*6)*8; g.beginPath(); g.moveTo(540,yy); g.lineTo(540,yy+60); g.moveTo(515,yy+35); g.lineTo(540,yy+62); g.lineTo(565,yy+35); g.stroke(); g.restore(); }
+  g.restore(); }
+function outro(t){
+  const p=prog(t,OUT,OUT+.7); if(p<=0) return;
+  const R=eIO(p)*Math.hypot(W,H);
+  g.save(); g.beginPath(); g.arc(W/2,960,R,0,7); g.clip();
+  const gr=g.createRadialGradient(W/2,900,50,W/2,960,1300); gr.addColorStop(0,'#3A302A'); gr.addColorStop(1,'#120F0C'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const lp_=eOut(prog(t,OUT+.45,OUT+1.3)); const L=imgs.logoW, h=lerp(380,420,lp_), w=L.width/L.height*h;
+  g.globalAlpha=lp_; g.drawImage(L,W/2-w/2,800-h/2+(1-lp_)*40,w,h);
+  const ln=eIO(prog(t,OUT+1.0,OUT+1.7)); g.globalAlpha=1; g.strokeStyle=D.gold; g.lineWidth=3; g.beginPath(); g.moveTo(W/2-140*ln,1060); g.lineTo(W/2+140*ln,1060); g.stroke();
+  const t1=eOut(prog(t,OUT+1.2,OUT+1.8)); g.globalAlpha=t1; g.font='300 46px P'; g.fillStyle=D.cream; g.textAlign='center'; g.textBaseline='middle';
+  g.letterSpacing='14px'; g.fillText('İÇ MİMARLIK',W/2+7,1130+(1-t1)*20); g.letterSpacing='0px';
+  const t2=eOut(prog(t,OUT+1.6,OUT+2.2)); g.globalAlpha=t2; g.font='700 40px P'; g.fillStyle=D.gold; g.fillText('#SantimiSantimine',W/2,1250+(1-t2)*20);
+  g.font='italic 500 36px L'; g.fillStyle='rgba(244,237,228,.8)'; g.fillText('Her gün bir iç mimarlık kuralı',W/2,1320+(1-t2)*20);
+  const t3=eOut(prog(t,OUT+2.0,OUT+2.6)); g.globalAlpha=t3*.5; g.font='400 23px P'; g.fillStyle=D.cream;
+  g.fillText('Ölçüler genel öneridir; kişiye ve modele göre değişebilir.',W/2,1640);
+  g.globalAlpha=eIn(prog(t,END-.35,END)); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.restore(); }
+
+
+
+
+
+// ===== front elevation: bookshelf =====
+const K=4.0, FY=1330, X0=130, UW=160;
+const ey=cm=>FY-cm*K, ex=cm=>X0+cm*K;
+const LV=[6,46,80,115,150,185]; // shelf top levels (cm)
+const TH=2; // board thickness cm
+let _s=7; const rnd=()=>{ _s=(_s*16807)%2147483647; return (_s-1)/2147483646; };
+const BCOL=['#8C5A3C','#C9B49A','#5E6B5A','#A8463A','#D9B57F','#3F4E60','#EFE6DA','#7A5C8A','#B98B5E'];
+const BOOKS=[]; // per shelf index (0..4): list of [x,w,h,col,lean]
+for(let si=0;si<5;si++){ const arr=[]; let x=2; const gapH=LV[si+1]-LV[si]-TH;
+  while(x<UW-4){ if(x>74&&x<86){ x=86; continue; } let w=si==0?3.5+rnd()*3:2+rnd()*2.6; if(x<80&&x+w>74){ x=86; continue; }
+    if(x+w>UW-2) break; const big=si==0; const h=big? 32+rnd()*5 : 20+rnd()*8; arr.push([x,w,Math.min(h,gapH-2),BCOL[Math.floor(rnd()*BCOL.length)]]); x+=w+(rnd()<.12?5:0.25); }
+  BOOKS.push(arr); }
+function sag(t){ let v=lerp(0,7,eOut(prog(t,.3,1.6))); v=lerp(v,0,eIO(prog(t,at(4,.45),at(4,.8)))); return v; }
+function divP(t){ return eOut(prog(t,at(4,.05),at(4,.5))); }
+function sagAt(t,xcm){ const s=sag(t); if(s<=0) return 0; const u=(xcm-2)/(UW-4); return s*Math.max(0,1-(2*u-1)**2); }
+function wall(t,A){ if(A<=0) return; g.save(); g.globalAlpha*=A;
+  g.fillStyle='rgba(217,181,127,.06)'; g.fillRect(0,ey(200),W,200*K);
+  g.strokeStyle='rgba(244,237,228,.05)'; g.lineWidth=1.5; for(let k=0;k<=200;k+=30){ g.beginPath(); g.moveTo(0,ey(k)); g.lineTo(W,ey(k)); g.stroke(); }
+  g.fillStyle='#CDBFAE'; g.fillRect(0,FY,W,14);
+  g.restore(); }
+function shelfUnit(t,A){ if(A<=0) return; g.save(); g.globalAlpha*=A;
+  // back panel
+  g.fillStyle='#3A2E25'; g.fillRect(ex(0),ey(LV[5]+TH),UW*K,(LV[5]+TH)*K);
+  // sides
+  g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=16;
+  g.fillStyle='#C9A77E'; g.fillRect(ex(-TH),ey(LV[5]+TH),TH*K,(LV[5]+TH)*K); g.fillRect(ex(UW),ey(LV[5]+TH),TH*K,(LV[5]+TH)*K); g.restore();
+  // plinth
+  g.fillStyle='#A8875F'; g.fillRect(ex(0),ey(LV[0]),UW*K,LV[0]*K);
+  const red=win(t,.8,at(4,.7),.3,.3);
+  // books
+  for(let si=0;si<5;si++){ const base=LV[si]; BOOKS[si].forEach(([x,w,h,c])=>{ const dy=sagAt(t,x+w/2)*K; g.fillStyle=c; g.fillRect(ex(x),ey(base+h)+dy,w*K-1.5,h*K);
+      g.fillStyle='rgba(255,255,255,.12)'; g.fillRect(ex(x)+3,ey(base+h)+dy+10,Math.max(2,w*K-8),5); }); }
+  // shelves (curved by sag); bottom shelf rests on plinth -> no sag
+  for(let li=1;li<6;li++){ const y=LV[li]; const s=li<5? 1:0;
+    g.fillStyle= red>0&&li<5? `rgb(${lerp(201,240,red*.8)},${lerp(167,122,red*.8)},${lerp(126,95,red*.8)})` : '#C9A77E';
+    g.beginPath(); const N=24; for(let k=0;k<=N;k++){ const xc=k/N*UW; const yy=ey(y)+sagAt(t,xc)*K*s; k?g.lineTo(ex(xc),yy):g.moveTo(ex(xc),yy); }
+    for(let k=N;k>=0;k--){ const xc=k/N*UW; const yy=ey(y-TH)+sagAt(t,xc)*K*s; g.lineTo(ex(xc),yy); } g.closePath(); g.fill(); }
+  g.fillStyle='#C9A77E'; g.fillRect(ex(0),ey(LV[0]),UW*K,TH*K);
+  // shelves also sit under books on level 0: books of shelf si sit on LV[si]; shelf li is the board whose top is LV[li]
+  // divider
+  const d=divP(t); if(d>0){ const top=LV[5], h=(top-LV[0])*d; g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=12; g.fillStyle='#E2C49A';
+    g.fillRect(ex(UW/2-TH/2),ey(top)-(1-d)*120,TH*K,h*K); g.restore(); }
+  g.restore(); }
+function sideView(t){ const a=win(t,S(5)-.1,S(6)+.1,.4,.3); if(a<=0) return; g.save(); g.globalAlpha*=a;
+  const x0=880, dp=lerp(25,30,eIO(prog(t,at(5,.4),at(5,.75)))); const w=dp*K;
+  glass(x0-40,ey(150)-60,w+80,ey(LV[1])-ey(150)+200,24);
+  g.fillStyle='#3A2E25'; g.fillRect(x0,ey(150),8,(150-LV[1])*K);
+  for(const lv of [LV[1],LV[2],LV[3],LV[4]]){ g.fillStyle='#C9A77E'; g.fillRect(x0,ey(lv),w,TH*K); }
+  for(const [lv,h] of [[LV[1],24],[LV[2],27],[LV[3],22]]){ g.fillStyle='#A8463A'; g.fillRect(x0+10,ey(lv+h),Math.min(w-14,22*K*.75),h*K-1); }
+  g.font='500 22px P'; g.fillStyle=D.muted; g.textAlign='center'; g.fillText('yandan',x0+w/2,ey(150)-30);
+  g.restore();
+  dim(x0,ey(LV[1])+40,x0+w,ey(LV[1])+40,'25–30 cm',D.good,a,0,48); }
+function dims(t,A){ if(A<=0) return; g.save(); g.globalAlpha*=A;
+  // span dims
+  const a0=win(t,at(2,.3),at(4,.4),.3,.3); dim(ex(0),ey(LV[5])-36,ex(UW),ey(LV[5])-36,'160 cm',D.bad,a0,0,-44);
+  const a1=win(t,at(4,.6),S(5),.3,.3);
+  dim(ex(0),ey(LV[5])-36,ex(UW/2-1),ey(LV[5])-36,'80 cm',D.good,a1,0,-44); dim(ex(UW/2+1),ey(LV[5])-36,ex(UW),ey(LV[5])-36,'80 cm',D.good,a1,0,-44);
+  // sag arrow
+  const a2=win(t,1.0,at(4,.5),.3,.3); if(a2>0){ g.save(); g.globalAlpha*=a2; g.strokeStyle=D.bad; g.lineWidth=5; g.lineCap='round'; const xx=ex(UW/2), yy=ey(LV[3])+sag(t)*K+20+Math.sin(t*7)*5;
+    g.beginPath(); g.moveTo(xx,yy); g.lineTo(xx,yy+50); g.moveTo(xx-14,yy+34); g.lineTo(xx,yy+50); g.lineTo(xx+14,yy+34); g.stroke(); g.restore(); }
+  // spacing dims
+  const xr=ex(UW+TH)+26;
+  const a3=win(t,S(6),S(8)+.2,.3,.3);
+  for(const li of [2,3,4]) dim(xr,ey(LV[li]),xr,ey(LV[li+1]-TH),li==3?'30–35 cm':'',D.good,a3,92,0);
+  const a4=win(t,at(7,.4),S(8)+.2,.3,.3);
+  dim(xr,ey(LV[0]+TH),xr,ey(LV[1]-TH),'38–40 cm',D.gold2,a4,92,0);
+  if(a4>0){ g.save(); g.globalAlpha*=a4*.25*(.7+.3*Math.sin(t*5)); g.fillStyle=D.gold2; g.fillRect(ex(0),ey(LV[1]-TH),UW*K,(LV[1]-TH-LV[0]-TH)*K); g.restore(); }
+  // top shelf height
+  const a5=win(t,S(8),S(11),.3,.3);
+  dim(xr,ey(0),xr,ey(LV[5]),'180–190 cm',D.good,a5,100,0);
+  if(a5>0){ g.save(); g.globalAlpha*=a5*.8; g.strokeStyle=D.gold2; g.lineWidth=2.5; g.setLineDash([10,8]); g.beginPath(); g.moveTo(ex(0),ey(LV[5])); g.lineTo(xr,ey(LV[5])); g.stroke(); g.restore(); }
+  // hand reaching top shelf
+  const a6=win(t,at(9,.5),S(11),.3,.3); if(a6>0){ g.save(); g.globalAlpha*=a6; const r=eOut(prog(t,at(9,.5),S(10)+.2)); const hx=ex(40), hy=lerp(ey(120),ey(LV[5])-22,r);
+    g.lineCap='round'; g.strokeStyle='rgba(244,237,228,.55)'; g.lineWidth=20; g.beginPath(); g.moveTo(ex(40)-60,ey(60)); g.quadraticCurveTo(ex(40)-50,hy+120,hx,hy); g.stroke();
+    g.fillStyle=D.gold2; g.beginPath(); g.arc(hx,hy,15,0,7); g.fill(); g.restore(); }
+  g.restore(); }
+function scene(t){
+  const z=1+.02*prog(t,0,S(11));
+  g.save(); g.translate(540,900); g.scale(z,z); g.translate(-540,-900);
+  const A=win(t,0,S(11)+.15,.4,.35);
+  wall(t,A); shelfUnit(t,A); dims(t,A); sideView(t);
+  g.restore();
+  const CY_=1412;
+  chip(540,CY_,'Raf ortadan çöktü',D.bad,win(t,.9,S(2),.3,.25),eBack(prog(t,.9,1.3)),28,'✕');
+  chip(540,CY_,'160 cm tek açıklık: fazla',D.bad,win(t,at(3,.2),S(4),.3,.25),eBack(prog(t,at(3,.2),at(3,.2)+.4)),28,'✕');
+  chip(540,CY_,'Araya dikme koyun',D.good,win(t,at(4,.5),S(5),.3,.3),eBack(prog(t,at(4,.5),at(4,.5)+.4)),28,'✓');
+  chip(540,CY_,'Büyük kitaplar en alta',D.good,win(t,at(7,.5),S(8),.3,.3),eBack(prog(t,at(7,.5),at(7,.5)+.4)),28,'✓');
+  chip(540,CY_,'Merdivensiz uzanın',D.good,win(t,S(10),S(11),.3,.3),eBack(prog(t,S(10),S(10)+.4)),28,'✓');
+}
+function card(t){
+  const rows=[[S(2),S(5),'Raf açıklığı · 18 mm sunta','en fazla 80–90 cm'],[S(5),S(6),'Raf derinliği','25–30 cm'],[S(6),S(8),'Raflar arası','30–35 cm · büyük kitap 38–40'],[S(8),S(11)+.1,'Bonus · en üst raf','yerden 180–190 cm']];
+  rows.forEach(([a,b,k,v])=>{ const al=win(t,a-.05,b,.3,.3); if(al<=0) return; g.save(); g.globalAlpha=al;
+    glass(80,1470,920,140,30); g.font='500 32px P'; g.fillStyle=D.muted; g.textAlign='center'; g.textBaseline='middle'; g.fillText(k,540,1510);
+    let fs=52; g.font=`italic 700 ${fs}px L`; while(g.measureText(v).width>860 && fs>30){ fs-=2; g.font=`italic 700 ${fs}px L`; }
+    g.fillStyle=D.gold2; g.fillText(v,540,1568); g.restore(); });
+}
+const HEADS=[
+  [S(0)-.05,S(2),[[['Raflar','n'],['ortadan','n']],[['mı çöktü?','i']]]],
+  [S(2),S(5),[[['Raf','n'],['açıklığı','n']],[['en fazla 80–90 cm','i']]]],
+  [S(5),S(6),[[['Raf','n'],['derinliği','n']],[['25–30 cm','i']]]],
+  [S(6),S(8),[[['Raflar','n'],['arası','n']],[['30–35 cm','i']]]],
+  [S(8),S(11),[[['Bonus:','n'],['en','n'],['üst','n'],['raf','n']],[['180–190 cm','i']]]],
+];
+window.draw=function(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.filter='none';
+  bg(t); topBar();
+  HEADS.forEach(([a,b,lines])=>{ const h=win(t,a,b,.01,.3); if(h>0){ g.save(); g.globalAlpha=h; headline(t,a,lines,290,66); g.restore(); } });
+  scene(t); card(t); cta(t);
+  captions(t);
+  for(const tt of [S(2),S(5),S(6),S(8),S(11)]){ const p=prog(t,tt-.25,tt+.35); if(p>0&&p<1){ const x=lerp(-400,W+400,eIO(p)); const sw=g.createLinearGradient(x-260,0,x+260,0); sw.addColorStop(0,'rgba(255,230,190,0)'); sw.addColorStop(.5,'rgba(255,230,190,.16)'); sw.addColorStop(1,'rgba(255,230,190,0)'); g.fillStyle=sw; g.fillRect(0,0,W,H); } }
+  outro(t);
+  post(t);
+};
+</script></body></html>
