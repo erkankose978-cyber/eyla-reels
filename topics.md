@@ -54,7 +54,7 @@
       Oturma yüksekliği 42–45 cm · oturum derinliği 55–60 cm (derin kanepede ayaklar yere basmaz) · kişi başı ~60 cm genişlik (3 kişilik ≈ 180–220 cm) · kapı ve asansörden geçeceğini ölçün. Kanca: "Kanepeye oturunca ayaklarınız havada mı kalıyor?"
 - [x] komodin — Komodin ve başucu aplik yüksekliği | Piko (2026-12-05, media 18130060561907762)
       Komodin üstü şiltenin üst yüzeyiyle aynı ya da ±5 cm · genişlik 45–60 cm · başucu aplik yatak yüzeyinden 50–60 cm yukarıda · yatakla komodin arası 5–10 cm. Kanca: "Gece telefonunuza uzanırken komodini mi arıyorsunuz?"
-- [ ] kitaplik — Kitaplık rafları kaç cm olmalı? | Hasan
+- [x] kitaplik — Kitaplık rafları kaç cm olmalı? | Hasan (2026-12-06, media 17899048704427055)
       Raf derinliği 25–30 cm · raf arası 30–35 cm (büyük kitaplar için 38–40) · 18 mm sunta rafta açıklık en fazla 80–90 cm, yoksa ortadan çöker · en üst raf uzanılabilir yükseklikte ~180–190 cm. Kanca: "Kitaplığınızın rafları ortadan mı çöktü?"
 - [ ] giris-vestiyer — Giriş vestiyeri ölçüleri | Piko
       Ayakkabılık derinliği 30–35 cm · oturma bankı 45 cm yükseklik · portmanto askısı yerden 160–170 cm · girişte kapı açılınca en az 90 cm boş alan. Kanca: "Eve girince ayakkabıyı ayakta mı çıkarıyorsunuz?"
