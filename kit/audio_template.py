@@ -113,12 +113,11 @@ sl = lambda i, f: CUES[i]['s'] + (CUES[i]['e'] - CUES[i]['s']) * f
 def thud(d=0.35):
     x = np.arange(int(d * SR)) / SR; ph = 2 * np.pi * np.cumsum(45 + 120 * np.exp(-x * 25)) / SR
     return np.sin(ph) * np.exp(-x * 10)
-add(S(0), whoosh(0.4), 0.08); add(1.0, thud(), 0.22); add(S(1)+.1, tick(), 0.18)
-add(S(2) - .1, whoosh(0.6), 0.1); add(at(2, .4), tick(), 0.2); add(at(3, .3), buzz(), 0.12)
-add(at(4, .3), thud(), 0.25); add(at(4, .6), chime((79, 83), 0.8), 0.16)
-add(S(5) - .1, whoosh(0.6), 0.1); add(at(5, .6), pop(), 0.2)
-add(S(6) - .1, whoosh(0.6), 0.1); add(at(6, .3), tick(), 0.2); add(at(7, .5), chime((76, 80, 83), 1.0), 0.14)
-add(S(8) - .1, whoosh(0.7), 0.12); add(S(9), tick(), 0.2); add(S(10), pop(), 0.22)
+add(S(0), whoosh(0.4), 0.08); add(at(0, .5), tick(), 0.15)
+add(S(1) - .1, whoosh(0.6), 0.1); add(at(1, .5), thud(), 0.22); add(S(2) + .1, tick(), 0.2); add(S(3) + .1, chime((79, 83), 0.8), 0.14)
+add(S(4) - .1, whoosh(0.6), 0.1); add(at(4, .5), tick(), 0.2); add(S(5) + .1, buzz(), 0.12)
+add(S(6) - .1, whoosh(0.6), 0.1); add(at(6, .2), buzz(), 0.1); add(at(6, .6), pop(), 0.2); add(at(7, .3), chime((76, 80, 83), 1.0), 0.14)
+add(S(8) - .1, whoosh(0.7), 0.12); add(at(9, .25), thud(), 0.3); add(at(9, .25), buzz(), 0.1); add(at(9, .6), tick(), 0.2); add(at(9, .9), chime((79, 83), 0.8), 0.15)
 add(S(11) - .1, whoosh(0.7), 0.13); add(S(11) + .2, pop(), 0.25); add(S(12) + .1, pop(), 0.3)
 add(OUTRO, whoosh(0.8), 0.1); add(OUTRO + .6, chime((72, 76, 79, 84), 1.6), 0.22)
 mix = voice + music + sfx
