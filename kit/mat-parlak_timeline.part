@@ -1,143 +1,168 @@
-<script type="module">
-const THREE=window.THREE;
-const marbleC=marbleTex([146,130,120],[205,190,172],[112,98,90]), marbleMap=marbleC; marbleMap.repeat.set(1.6,1.6);
-const splashMap=streakTex(); splashMap.repeat.set(1.4,1);
-const flute=flutedTex();
+// ---------- #MalzemeDüellosu · Mat mı, parlak mı? (photo-based, cue-driven, 20 phrases, real word timings) ----------
+const CU=window.CUES, S=i=>CU[i].s, E=i=>CU[i].e;
+const OUT=window.OUTRO, END=window.END;
+const SERIES='#MalzemeDüellosu';
+const TXT=window.WORDS.map(p=>p.map(w=>w[0]).join(' '));
+const GROUPS=[[0,1],[2],[3,4],[5],[6],[7],[8,9],[10],[11],[12],[13],[14,15],[16],[17]];
+const WT=window.WORDS;
 
-function kitchen(glossy){
- const s=new THREE.Scene(); s.environment=ENV; s.background=new THREE.Color(0x2a221d);
- const cab = glossy
-  ? new THREE.MeshPhysicalMaterial({color:0x978777,roughness:.025,metalness:0,clearcoat:1,clearcoatRoughness:.01,envMapIntensity:1.6,specularIntensity:1})
-  : new THREE.MeshStandardMaterial({color:0x978777,roughness:.92,metalness:0,envMapIntensity:.45});
- const carcass=new THREE.MeshStandardMaterial({color:0x1a1613,roughness:.8});
- const black=new THREE.MeshStandardMaterial({color:0x0c0b0a,roughness:.45,metalness:.2});
- const wallM=new THREE.MeshStandardMaterial({color:0x9c8b7d,roughness:.95});
- const ceilM=new THREE.MeshStandardMaterial({color:0xe2d8cc,roughness:.95});
- const floorM=new THREE.MeshPhysicalMaterial({map:marbleMap,roughness:glossy?.05:.7,clearcoat:glossy?1:0,clearcoatRoughness:.02,envMapIntensity:glossy?.9:.35});
- const topM=new THREE.MeshStandardMaterial({color:0xe6d9c8,roughness:.35,map:splashMap});
- const splashM=new THREE.MeshStandardMaterial({map:splashMap,roughness:.55});
- const glassM=new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:flute,emissiveIntensity:1.6,roughness:.3});
- const ledM=new THREE.MeshBasicMaterial({color:0xffd9a0});ledM.color.multiplyScalar(3);
- const ovenGlass=new THREE.MeshStandardMaterial({color:0x080706,roughness:.08,metalness:.5,envMapIntensity:1.5});
- const ovenIn=new THREE.MeshBasicMaterial({color:0xc76a2a});ovenIn.color.multiplyScalar(.75);
+// ---------- photos ----------
+const PH=['01_mat_salon','02_parlak_salon','03_parlak_koridor','04_parlak_paspas','05_parlak_islak','06_parlak_iz','07_mat_islak','08_mat_kir'];
+const base=window.ready; window.ready=false;
+Promise.all([base,...PH.map(k=>loadImg(k,'../assets/mat-parlak/'+k+'.png'))]).then(()=>{ window.ready=true; });
 
- const root=new THREE.Group(); s.add(root);
- const add=(m,w,h,d,x,y,z,r)=>box(root,m,w,h,d,x,y,z,r);
- // room
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,10),floorM);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,2);floor.receiveShadow=true;s.add(floor);
- add(wallM,14,3,.1,0,1.5,-.05,0); add(ceilM,14,.1,10,0,2.75,2,0);
- add(wallM,.1,3,8,-3.25,1.5,3,0);
- add(wallM,.1,3,8,4.4,1.5,3,0); add(wallM,8,3,.1,.6,1.5,7,0);
- const winM=new THREE.MeshBasicMaterial({color:0xfff8ee});winM.color.multiplyScalar(4);
- const frameM=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.5});
- for(let i=0;i<3;i++){const zc=1.6+i*1.7;const w=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.2),winM);w.position.set(4.34,1.35,zc);w.rotation.y=-Math.PI/2;s.add(w);
-   add(frameM,.06,2.3,.05,4.32,1.35,zc-.67,0);add(frameM,.06,2.3,.05,4.32,1.35,zc+.67,0);add(frameM,.06,.04,1.38,4.32,1.6,zc,0);}
- for(let i=0;i<3;i++){const xc=-1.8+i*1.7;const w=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.2),winM);w.position.set(xc,1.35,6.94);w.rotation.y=Math.PI;s.add(w);
-   add(frameM,.05,2.3,.06,xc-.67,1.35,6.93,0);add(frameM,.05,2.3,.06,xc+.67,1.35,6.93,0);}
- // ---- tall column (oven) x -3.2..-2.5
- const tx0=-3.2,tw=.7;
- add(carcass,tw,2.6,.62,tx0+tw/2,1.3,.31,0);
- add(cab,tw-.006,.66,.02,tx0+tw/2,2.27,.63);   // top door
- add(cab,tw-.006,.48,.02,tx0+tw/2,.36,.63);    // bottom drawer
- add(black,tw-.04,.42,.03,tx0+tw/2,1.62,.62,.01); add(ovenGlass,tw-.12,.2,.01,tx0+tw/2,1.6,.64,0);
- add(black,tw-.04,.56,.03,tx0+tw/2,1.0,.62,.01); add(ovenGlass,tw-.12,.32,.01,tx0+tw/2,.98,.64,0);
- const ow=new THREE.Mesh(new THREE.PlaneGeometry(tw-.16,.26),ovenIn);ow.position.set(tx0+tw/2,.96,.646);root.add(ow);
- const og=new THREE.Mesh(new THREE.PlaneGeometry(tw-.16,.26),new THREE.MeshPhysicalMaterial({color:0x000000,transparent:true,opacity:.55,roughness:.05,clearcoat:1}));og.position.set(tx0+tw/2,.96,.652);root.add(og);
- const ol=new THREE.PointLight(0xff9a50,.6,1.2,2);ol.position.set(tx0+tw/2,.96,.8);root.add(ol);
- // ---- base run x -2.5..3.0
- const bx0=-2.5,bx1=3.2,bh=.9,plinth=.1;
- add(black,bx1-bx0,plinth,.55,(bx0+bx1)/2,plinth/2,.27,0);
- add(carcass,bx1-bx0,bh-plinth,.6,(bx0+bx1)/2,plinth+(bh-plinth)/2,.3,0);
- let x=bx0; const widths=[.6,.6,.9,.6,.6,.9,.6]; widths.forEach((w,i)=>{
-  const cx=x+w/2; const hh=bh-plinth-.04;
-  if(i%3===2){ add(cab,w-.006,hh*.3-.004,.02,cx,plinth+hh*.85,.61); add(cab,w-.006,hh*.7-.004,.02,cx,plinth+hh*.35,.61); }
-  else add(cab,w-.006,hh-.004,.02,cx,plinth+hh/2,.61);
-  x+=w; });
- // countertop + hob + sink
- add(topM,bx1-bx0+.02,.03,.64,(bx0+bx1)/2,bh-.025,.32,.003);
- add(black,.6,.006,.5,.1,bh-.007,.32,.002);
- add(new THREE.MeshStandardMaterial({color:0x111,roughness:.3,metalness:.6}),.5,.01,.38,1.55,bh-.012,.32,.004);
- const tap=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,12,30,Math.PI),black);tap.position.set(1.55,bh+.19,.12);root.add(tap);
- add(black,.025,.2,.025,1.68,bh+.1,.12,.008);
- // backsplash
- add(splashM,bx1-bx0,.58,.02,(bx0+bx1)/2,bh+.29,.01,0);
- // upper cabinets
- const uy0=bh+.58, uh=.82;
- add(carcass,bx1-bx0,uh,.36,(bx0+bx1)/2,uy0+uh/2,.18,0);
- x=bx0; while(x<bx1-.01){const w=.6; add(cab,w-.006,uh-.006,.02,x+w/2,uy0+uh/2,.37); x+=w;}
- // led strip under uppers
- add(ledM,bx1-bx0,.008,.02,(bx0+bx1)/2,uy0-.006,.3,0);
- // niche row with fluted glass
- const ny0=uy0+uh, nh=.32;
- add(black,bx1-bx0,nh,.36,(bx0+bx1)/2,ny0+nh/2,.18,0);
- x=bx0; while(x<bx1-.01){const w=.6;const g=new THREE.Mesh(new THREE.PlaneGeometry(w-.05,nh-.05),glassM);g.position.set(x+w/2,ny0+nh/2,.365);root.add(g);
-   const sp=new THREE.Mesh(new THREE.CircleGeometry(.02,16),ledM);sp.position.set(x+w/2,ny0+nh-.035,.37);root.add(sp); x+=w;}
- add(black,bx1-bx0,2.7-(ny0+nh),.36,(bx0+bx1)/2,(ny0+nh+2.7)/2,.18,0);
+// draw photo full-bleed with Ken Burns. fx,fy = focus (0..1) to drift towards
+function photo(k,t,t0,t1,{z0=1.0,z1=1.09,fx=.5,fy=.5}={}){
+  const im=imgs[k]; const p=eIO(prog(t,t0,t1+.6)); const z=lerp(z0,z1,p);
+  const sc=Math.max(W/im.width,H/im.height)*z, w=im.width*sc, h=im.height*sc;
+  const x=lerp(W/2-w/2, clamp(W/2-w*fx, W-w, 0), p*.6), y=lerp(H/2-h/2, clamp(H/2-h*fy, H-h, 0), p*.6);
+  g.drawImage(im,x,y,w,h); }
+function shadeTopBottom(top=.62,bot=.78){
+  let gr=g.createLinearGradient(0,0,0,720); gr.addColorStop(0,`rgba(14,11,9,${top})`); gr.addColorStop(1,'rgba(14,11,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,720);
+  gr=g.createLinearGradient(0,1300,0,H); gr.addColorStop(0,'rgba(14,11,9,0)'); gr.addColorStop(1,`rgba(14,11,9,${bot})`); g.fillStyle=gr; g.fillRect(0,1300,W,620); }
+function seriesTag(a=1){
+  g.save(); g.globalAlpha*=a; const lw=96, lh=lw*imgs.logoW.height/imgs.logoW.width; g.drawImage(imgs.logoW,W/2-lw/2,175,lw,lh);
+  g.font='600 20px P'; g.fillStyle=D.gold2; g.textAlign='center'; g.textBaseline='middle'; g.letterSpacing='6px';
+  g.fillText(SERIES.toUpperCase().replace('İ','I'),W/2+3,175+lh+26); g.letterSpacing='0px'; g.restore(); }
 
- // ---- lights
- s.add(new THREE.HemisphereLight(0xfff1e0,0x3a2e25,.25));
- const key=new THREE.DirectionalLight(0xfff0dc,.8);key.position.set(4,4,6);key.castShadow=true;
- key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=4;key.shadow.camera.bottom=-1;key.shadow.radius=6;key.shadow.bias=-.0004;s.add(key);
- const strip=new THREE.RectAreaLight(0xffc285,28,bx1-bx0,.06);strip.position.set((bx0+bx1)/2,uy0-.02,.3);strip.lookAt((bx0+bx1)/2,0,.3);s.add(strip);
- const strip2=new THREE.RectAreaLight(0xffc285,3,bx1-bx0,.1);strip2.position.set((bx0+bx1)/2,uy0-.05,.36);strip2.lookAt((bx0+bx1)/2,uy0-.3,-.5);s.add(strip2);
- const winL=new THREE.RectAreaLight(0xfff4e6,2.2,4.5,2.4);winL.position.set(4.2,1.35,3.3);winL.lookAt(-1,1,0);s.add(winL);
- for(let i=0;i<3;i++){const sp=new THREE.SpotLight(0xffe4c2,9,5,.55,.7,1.5);sp.position.set(-1.5+i*1.8,2.68,1.4);sp.target.position.set(-1.5+i*1.8,0,1.2);s.add(sp,sp.target);
-   const d=new THREE.Mesh(new THREE.CircleGeometry(.05,20),ledM);d.rotation.x=Math.PI/2;d.position.set(-1.5+i*1.8,2.695,1.4);s.add(d);}
- // glossy floor: mirrored world under semi-transparent floor
- if(glossy){
-  const rf=new Reflector(new THREE.PlaneGeometry(14,10),{textureWidth:1080,textureHeight:1920,color:0x6e6660});
-  rf.rotation.x=-Math.PI/2;rf.position.set(0,-.002,2);s.add(rf);
-  floorM.transparent=true;floorM.opacity=.8;
- }
- const cr=new THREE.WebGLCubeRenderTarget(512,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
- const cc=new THREE.CubeCamera(.05,30,cr);cc.position.set(.6,1.3,2.6);s.add(cc);
- cc.update(R,s); s.environment=cr.texture; s.environmentIntensity=1.0;
- return s;
+// pros/cons card: side = 'MERMER'|'PORSELEN', kind '+'|'-', items [[text,t]]
+function card(t,t0,t1,side,kind,items,y=440){
+  const a=win(t,t0,t1,.3,.25); if(a<=0) return;
+  const good=kind==='+', col=good?D.good:D.bad;
+  const n=items.filter(([,ti])=>t>=ti-.05).length; const rowH=92, hTarget=150+Math.max(1,n)*rowH;
+  g.save(); g.globalAlpha*=a; const sl=(1-eOut(prog(t,t0,t0+.45)))*-60;
+  g.translate(sl,0);
+  glass(80,y,920,hTarget,34,good?'rgba(139,203,147,.55)':'rgba(240,122,95,.55)');
+  g.font='700 30px P'; g.letterSpacing='8px'; g.fillStyle=D.gold2; g.textAlign='left'; g.textBaseline='middle'; g.fillText(side,130,y+62); const sw=g.measureText(side).width; g.letterSpacing='0px';
+  g.font='italic 600 40px L'; g.fillStyle=col; g.fillText(good?'avantajları':'dezavantajları',130+sw+22,y+60);
+  g.fillStyle='rgba(244,237,228,.16)'; g.fillRect(130,y+108,820,2);
+  items.forEach(([txt,ti],i)=>{ const p=prog(t,ti-.05,ti+.35); if(p<=0) return; const e=eOut(p), yy=y+165+i*rowH;
+    g.save(); g.globalAlpha*=e; g.translate((1-e)*40,0);
+    const r=24*eBack(clamp(p*1.2)); g.fillStyle=col; g.beginPath(); g.arc(158,yy,Math.max(0,r),0,7); g.fill();
+    g.strokeStyle=D.ink; g.lineWidth=6; g.lineCap='round'; g.lineJoin='round'; g.beginPath();
+    if(good){ g.moveTo(147,yy+1); g.lineTo(155,yy+9); g.lineTo(170,yy-8); } else { g.moveTo(149,yy-9); g.lineTo(167,yy+9); g.moveTo(167,yy-9); g.lineTo(149,yy+9); } g.stroke();
+    g.font='600 44px P'; g.fillStyle=D.cream; g.fillText(txt,206,yy+2); g.restore(); });
+  g.restore(); }
+// pulsing ring highlight on a photo spot
+function ring(t,t0,t1,x,y,r,col){ const a=win(t,t0,t1,.25,.25); if(a<=0) return; const p=eOut(prog(t,t0,t0+.5));
+  g.save(); g.globalAlpha*=a; g.strokeStyle=col; g.lineWidth=6; g.setLineDash([]); g.beginPath(); g.arc(x,y,r*(.6+.4*p),-Math.PI/2,-Math.PI/2+Math.PI*2*p); g.stroke();
+  const q=(t*1.4)%1; g.globalAlpha*=(1-q)*.7; g.lineWidth=3; g.beginPath(); g.arc(x,y,r*(1+q*.35),0,7); g.stroke(); g.restore(); }
+
+function captions(t){
+  GROUPS.forEach((gr,gi)=>{
+    const t0=S(gr[0])-.08, t1= gi<GROUPS.length-1 ? S(GROUPS[gi+1][0])-.08 : S(18)-.1;
+    const a=win(t,t0,t1,.15,.12); if(a<=0) return;
+    const words=[].concat(...gr.map(i=>WT[i])); const nextT=k=> k+1<words.length? words[k+1][1] : E(gr[gr.length-1])+.2;
+    g.save(); g.globalAlpha=a; g.font='600 48px P'; g.textBaseline='middle';
+    const sp=15, ws=words.map(w=>g.measureText(w[0]).width); const lines=[[]]; let lw=0;
+    words.forEach((w,i)=>{ if(lw+ws[i]>900 && lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push(i); lw+=ws[i]+sp; });
+    const y0=1700-(lines.length-1)*38;
+    lines.forEach((ln,li)=>{ const tot=ln.reduce((s,i)=>s+ws[i],0)+sp*(ln.length-1); let x=W/2-tot/2; const y=y0+li*76;
+      ln.forEach(i=>{ const on=t>=words[i][1], cur=on && t<nextT(i);
+        g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=14;
+        if(cur){ g.fillStyle=D.gold; rr(x-10,y-34,ws[i]+20,68,15); g.fill(); }
+        g.shadowBlur=cur?0:14; g.fillStyle= cur? D.ink : (on? D.cream : 'rgba(244,237,228,.45)'); g.textAlign='left'; g.fillText(words[i][0],x,y); x+=ws[i]+sp; }); });
+    g.restore(); });
 }
-const SM=kitchen(false), SG=kitchen(true);
-const cam=new THREE.PerspectiveCamera(50,1296/2304,.05,50);
-const CM=makeComposer(SM,cam), CG=makeComposer(SG,cam);
-window.CAM=cam;
 
-function text(t){
- const a=eo((t-.3)/.8);
- X.save();X.globalAlpha=a;X.textAlign='center';
- const g=X.createLinearGradient(0,0,0,520);g.addColorStop(0,'rgba(30,22,18,.55)');g.addColorStop(1,'rgba(30,22,18,0)');
- X.fillStyle=g;X.fillRect(0,0,1080,520);
- X.fillStyle='#efe3d6';X.font='300 128px P';X.letterSpacing='-2px';
- X.fillText('MAT MI,',540,230-(1-a)*30);
- X.font='italic 600 136px L';X.fillText('parlak mı?',540,370-(1-a)*30);
- X.restore();
- // labels
- const b=eo((t-1.2)/.6);X.save();X.globalAlpha=b;X.font='500 34px P';X.letterSpacing='6px';X.fillStyle='rgba(255,255,255,.92)';
- X.textAlign='center';X.fillText('MAT',window._div*0.5,1700);X.fillText('PARLAK',window._div+(1080-window._div)*.5,1700);X.restore();
+// split view (mermer | porselen) with draggable-looking divider
+function split(t,div,labels){
+  photo(PH[0],t,0,OUT,{z0:1.02,z1:1.08});
+  g.save(); g.beginPath(); g.rect(div,0,W-div,H); g.clip(); photo(PH[1],t,0,OUT,{z0:1.02,z1:1.08}); g.restore();
+  shadeTopBottom(.7,.8);
+  // divider + handle
+  g.save(); g.fillStyle='rgba(255,250,240,.92)'; g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=18; g.fillRect(div-2,0,4,H);
+  g.beginPath(); g.arc(div,1020,40,0,7); g.fill(); g.shadowBlur=0; g.fillStyle=D.ink; g.font='700 30px P'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('‹ ›',div,1018); g.restore();
+  if(labels){ const [la,lb,ta,tb]=labels; const aa=eOut(prog(t,ta,ta+.4)), bb=eOut(prog(t,tb,tb+.4));
+    g.save(); g.textAlign='center'; g.textBaseline='middle';
+    if(aa>0){ g.globalAlpha=aa; tagPill(div/2,1240-(1-aa)*30,la[0],la[1]); }
+    if(bb>0){ g.globalAlpha=bb; tagPill(div+(W-div)/2,1240-(1-bb)*30,lb[0],lb[1]); }
+    g.restore(); }
 }
-// shots: each rendered once (matte+glossy), then animated in 2D
-const SHOTS=[
- {pos:[2.0,1.45,4.9],look:[-1.6,1.2,0]},   // wide
- {pos:[1.2,1.25,2.6],look:[-.4,1.0,0]},    // closer: base doors + floor
- {pos:[.2,1.75,2.2],look:[-.6,1.9,0]},     // upper doors + niches
-];
-const cache={};
-function shotImg(i){ if(cache[i])return cache[i];
- cam.position.set(...SHOTS[i].pos);cam.lookAt(...SHOTS[i].look);cam.updateMatrixWorld();
- const out=[];for(const c of [CM,CG]){c.render();const cv=document.createElement('canvas');cv.width=1296;cv.height=2304;cv.getContext('2d').drawImage(R.domElement,0,0);out.push(cv);}
- return cache[i]=out; }
-window.SHOT_AT=t=>0;           // override per video
-window.draw=(t)=>{
- const i=window.SHOT_AT(t), st=window.SHOT_T?window.SHOT_T(t):t;
- const [im,ig]=shotImg(i);
- const z=1080/1296*(1+.08*ease(clamp(st/7))); // slow push-in
- const w=1296*z,h=2304*z,ox=(1080-w)/2,oy=(1920-h)/2;
- const div=540+Math.sin(t*.9)*40*clamp(t-2)+(1-eo(t/1.6))*540; window._div=div;
- X.save();X.beginPath();X.rect(0,0,div,1920);X.clip();X.drawImage(im,ox,oy,w,h);X.restore();
- X.save();X.beginPath();X.rect(div,0,1080-div,1920);X.clip();X.drawImage(ig,ox,oy,w,h);X.restore();
- X.fillStyle='rgba(255,255,255,.85)';X.fillRect(div-2,0,4,1920);
- text(t);
+function tagPill(x,y,top,big){
+  g.save(); g.font='700 46px P'; g.letterSpacing='4px'; const w=Math.max(g.measureText(big).width, 200)+70; g.letterSpacing='0px';
+  glass(x-w/2,y-70,w,140,30); g.textAlign='center'; g.textBaseline='middle';
+  if(top){ g.font='italic 600 34px L'; g.fillStyle=D.gold2; g.fillText(top,x,y-26); }
+  g.font='700 46px P'; g.letterSpacing='4px'; g.fillStyle=D.cream; g.fillText(big,x+2,top?y+26:y); g.letterSpacing='0px'; g.restore(); }
+
+function hook(t){
+  const p=eIO(prog(t,S(1)-.15,S(1)+.65)); const sway=Math.sin((t-S(1))*1.6)*28*prog(t,S(1)+.7,S(1)+1.5);
+  const div=lerp(W+4,W/2,p)+sway;
+  split(t,div,[[null,'MAT'],[null,'PARLAK'],S(0),S(1)]);
+  headline(t,.15,[[['Mat','i'],['mı,','n']],[['parlak','i'],['mı?','n']]],450,100,.12);
+  const q=eOut(prog(t,S(3),S(3)+.5)); if(q>0){ g.save(); g.globalAlpha=q*win(t,S(3),S(5),.1,.25); g.font='italic 500 44px L'; g.fillStyle=D.cream; g.textAlign='center';
+    g.fillText('Aynı salon, aynı renk…',W/2,760+(1-q)*20);
+    const q2=eOut(prog(t,S(4),S(4)+.5)); g.globalAlpha*=q2; g.fillStyle=D.gold2; g.fillText('ama hissi bambaşka.',W/2,825+(1-q2)*20); g.restore(); }
+}
+function ending(t){
+  const div=W/2+Math.sin(t*1.3)*18;
+  split(t,div,[['banyo & mutfak','MAT'],['salon & koridor','PARLAK'],S(17),S(16)]);
+  // CTA
+  const c=eBack(prog(t,S(18),S(18)+.55)); if(c>0){ g.save(); g.globalAlpha=clamp(c);
+    g.translate(W/2,600); g.scale(c,c); glass(-400,-150,800,300,40,'rgba(217,181,127,.7)');
+    g.textAlign='center'; g.textBaseline='middle'; g.font='700 64px P'; g.fillStyle=D.cream; g.fillText('Siz hangisini',0,-58);
+    g.font='italic 600 74px L'; g.fillStyle=D.gold2; g.fillText('seçerdiniz?',0,22);
+    const y=eOut(prog(t,S(19),S(19)+.35)); g.globalAlpha=clamp(c)*y; g.font='700 36px P'; g.fillStyle=D.good; g.fillText('💬  Yorumlara yazın',0,104); g.restore(); }
+}
+
+function scenes(t){
+  const X=[S(5)-.12,S(7)-.12,S(8)-.12,S(10)-.12,S(11)-.12,S(14)-.12,S(16)-.12];
+  const layer=(t0,t1,fn)=>{ const a=win(t,t0,t1,.32,.001); if(a<=0) return; g.save(); g.globalAlpha=a; fn(); g.restore(); };
+  if(t<X[0]+.4) hook(t);
+  layer(X[0],X[1]+.4,()=>{ photo(PH[2],t,X[0],X[1],{z0:1.1,z1:1.0,fx:.5,fy:.55}); shadeTopBottom(.55,.8); });
+  layer(X[1],X[2]+.4,()=>{ photo(PH[3],t,X[1],X[2],{z0:1.0,z1:1.08,fx:.55,fy:.55}); shadeTopBottom(.55,.8); });
+  layer(X[2],X[3]+.4,()=>{ photo(PH[4],t,X[2],X[3],{z0:1.0,z1:1.08,fx:.5,fy:.55}); shadeTopBottom(.55,.8); });
+  layer(X[3],X[4]+.4,()=>{ photo(PH[5],t,X[3],X[4],{z0:1.0,z1:1.03,fx:.5,fy:.5}); shadeTopBottom(.55,.8);
+    ring(t,S(10)+.3,X[4],505,1010,130,D.bad); ring(t,S(10)+.7,X[4],380,700,110,D.bad); });
+  layer(X[4],X[5]+.4,()=>{ photo(PH[6],t,X[4],X[5],{z0:1.0,z1:1.08,fx:.5,fy:.55}); shadeTopBottom(.55,.8); });
+  layer(X[5],X[6]+.4,()=>{ photo(PH[7],t,X[5],X[6],{z0:1.0,z1:1.03,fx:.5,fy:.5}); shadeTopBottom(.55,.8);
+    ring(t,S(14)+.3,X[6],300,1060,150,D.bad); });
+  layer(X[6],OUT+1,()=>ending(t));
+  card(t,X[0],X[2],'PARLAK','+',[['Işığı yansıtır',S(5)+.4],['Alanı ferah gösterir',S(6)],['Kir tutmaz, kolay silinir',S(7)+.2]]);
+  card(t,X[2],X[4],'PARLAK','-',[['Islakken kaygan',S(8)+.3],['Banyoda risklidir',S(9)],['İz, toz, çizik belli olur',S(10)+.4]]);
+  card(t,X[4],X[5],'MAT','+',[['Kaymaz',S(11)+.3],['Islakta bile güvenli',S(12)],['İz ve lekeyi saklar',S(13)],['Doğal görünüm',S(13)+1.1]]);
+  card(t,X[5],X[6],'MAT','-',[['Kiri tutar',S(14)+.3],['Temizliği zahmetli',S(15)]],1190);
+  seriesTag(t<X[0]?eOut(prog(t,0,.5)):1);
+}
+
+// ---------- OUTRO ----------
+function outro(t){
+  const p=prog(t,OUT,OUT+.8); if(p<=0) return;
+  const k=eIO(p);
+  g.save();
+  // iris wipe: two halves slide in from sides (marble left / porcelain right), blurred + darkened
+  const bgA=k; g.globalAlpha=bgA; g.filter='blur(14px) brightness(.32) saturate(.9)';
+  const z=1.15+.06*prog(t,OUT,END);
+  const dr=(im,cx)=>{ const sc=Math.max(W/im.width,H/im.height)*z; const w=im.width*sc,h=im.height*sc; g.drawImage(im,cx-w/2,H/2-h/2,w,h); };
+  g.save(); g.beginPath(); g.rect(0,0,W/2,H); g.clip(); dr(imgs[PH[0]],W/2-(1-k)*200); g.restore();
+  g.save(); g.beginPath(); g.rect(W/2,0,W/2,H); g.clip(); dr(imgs[PH[1]],W/2+(1-k)*200); g.restore();
+  g.filter='none'; g.globalAlpha=1;
+  const vg=g.createRadialGradient(W/2,880,120,W/2,960,1150); vg.addColorStop(0,'rgba(30,24,19,.15)'); vg.addColorStop(1,'rgba(10,8,6,.85)'); g.fillStyle=vg; g.globalAlpha=k; g.fillRect(0,0,W,H); g.globalAlpha=1;
+  // gold seam (the duel line) grows from centre, then splits into the frame ring
+  const s1=eIO(prog(t,OUT+.3,OUT+1.0)); if(s1>0){ g.fillStyle=D.gold; g.globalAlpha=.9*(1-prog(t,OUT+1.3,OUT+1.9)); g.fillRect(W/2-1.5,960-960*s1,3,1920*s1); g.globalAlpha=1; }
+  // logo with light sweep
+  const lp=eOut(prog(t,OUT+.9,OUT+1.7)); if(lp>0){ const L=imgs.logoW, h=lerp(300,330,lp), w=L.width/L.height*h;
+    const oc=outro.oc||(outro.oc=document.createElement('canvas')); oc.width=W; oc.height=H; const o=oc.getContext('2d');
+    o.clearRect(0,0,W,H); o.drawImage(L,W/2-w/2,800-h/2,w,h);
+    const sw=prog(t,OUT+1.5,OUT+2.5); if(sw>0&&sw<1){ o.globalCompositeOperation='source-atop'; const sx=lerp(-300,W+300,eIO(sw));
+      const gr=o.createLinearGradient(sx-140,0,sx+140,0); gr.addColorStop(0,'rgba(255,230,180,0)'); gr.addColorStop(.5,'rgba(255,236,196,.95)'); gr.addColorStop(1,'rgba(255,230,180,0)');
+      o.fillStyle=gr; o.fillRect(0,0,W,H); o.globalCompositeOperation='source-over'; }
+    g.globalAlpha=lp; g.filter=`blur(${(1-lp)*8}px)`; g.drawImage(oc,0,(1-lp)*30); g.filter='none'; g.globalAlpha=1; }
+  g.textAlign='center'; g.textBaseline='middle';
+  const t1=eOut(prog(t,OUT+1.4,OUT+2.0)); if(t1>0){ g.globalAlpha=t1; g.font='300 40px P'; g.fillStyle=D.cream; g.letterSpacing='16px'; g.fillText('İÇ MİMARLIK',W/2+8,1110+(1-t1)*20); g.letterSpacing='0px'; }
+  const t2=eOut(prog(t,OUT+1.8,OUT+2.4)); if(t2>0){ g.globalAlpha=t2;
+    const ln=eIO(t2); g.fillStyle=D.gold; g.fillRect(W/2-170*ln,1180,340*ln,2);
+    g.font='700 62px P'; g.fillStyle=D.gold2; g.fillText(SERIES,W/2,1262+(1-t2)*24);
+    g.font='italic 500 38px L'; g.fillStyle='rgba(244,237,228,.85)'; g.fillText('İki malzeme, tek karar.',W/2,1336+(1-t2)*24); }
+  const t4=eOut(prog(t,OUT+2.4,OUT+2.9)); if(t4>0){ g.globalAlpha=t4*.75; g.font='500 28px P'; g.fillStyle=D.cream; g.letterSpacing='3px';
+    g.fillText('TAKİP ET  ·  KAYDET  ·  PAYLAŞ',W/2+2,1500); g.letterSpacing='0px'; }
+  g.globalAlpha=eIn(prog(t,END-.35,END)); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.restore(); }
+
+window.draw=function(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.fillStyle=D.ink; g.fillRect(0,0,W,H);
+  if(t<OUT+.9){ scenes(t); captions(t); }
+  outro(t);
+  post(t);
 };
-// pre-render all shots before ready
-for(let i=0;i<SHOTS.length;i++)shotImg(i);
-await document.fonts.load('300 40px P');await document.fonts.load('italic 600 40px L');await document.fonts.load('500 40px P');
-window.ready=true;
-</script>
-</body></html>
+</script></body></html>
