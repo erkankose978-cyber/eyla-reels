@@ -58,3 +58,19 @@
       Raf derinliği 25–30 cm · raf arası 30–35 cm (büyük kitaplar için 38–40) · 18 mm sunta rafta açıklık en fazla 80–90 cm, yoksa ortadan çöker · en üst raf uzanılabilir yükseklikte ~180–190 cm. Kanca: "Kitaplığınızın rafları ortadan mı çöktü?"
 - [x] giris-vestiyer — Giriş vestiyeri ölçüleri | Piko (2026-12-07, media 18112040693309708)
       Ayakkabılık derinliği 30–35 cm · oturma bankı 45 cm yükseklik · portmanto askısı yerden 160–170 cm · girişte kapı açılınca en az 90 cm boş alan. Kanca: "Eve girince ayakkabıyı ayakta mı çıkarıyorsunuz?"
+
+## 9–15 Aralık (konular ve metinler kullanıcı tarafından 2026-12-09 onaylandı — metin scripts/<slug>.txt, AYNEN kullan)
+- [ ] renk-60-30-10 — Renk dağılımı: 60-30-10 kuralı | Piko | planlanan 2026-12-09 | METİN ONAYLI
+      %60 ana renk (duvar, halı, büyük yüzeyler) · %30 ikinci renk (koltuk, perde, mobilya) · %10 vurgu (yastık, vaz, tablo) · vurgu rengini en az 3 noktada tekrarla. Görsel: oda planı/perspektifinde renk oranı çubuğu.
+- [ ] yatak-basligi — Yatak başlığı kaç cm olmalı? | Hasan | planlanan 2026-12-10 | METİN ONAYLI
+      Şilte üstünden en az 50, ideal 60–70 cm · yerden toplam 100–130 cm · genişlik ≥ yatak, iki yandan 15 cm taşabilir · komodin arkasına uzatılabilir.
+- [ ] duvar-rafi — Duvar rafları kaç cm arayla asılır? | Piko | planlanan 2026-12-11 | METİN ONAYLI
+      Raf arası 30–35 cm · derinlik 20–25 cm · kanepe/masa üstünde ilk raf mobilyadan ≥ 40 cm yukarı · kaydırmalı dizilim.
+- [ ] lambader — Lambader kaç cm olmalı? | Hasan | planlanan 2026-12-12 | METİN ONAYLI
+      Oturunca abajurun alt kenarı omuz hizasında → yerden ~105–110 cm · koltuğun yanı ve biraz arkası · ışık omuz üstünden kitaba · 2700–3000 K.
+- [ ] asma-tavan — Asma tavan tavandan kaç cm yer? | Hasan | planlanan 2026-12-13 | METİN ONAYLI
+      Gömme spot için en az 10 cm iniş · kenar ışık bandı 10–15 cm aşağı, 15–20 cm genişlik · tavan < 260 cm ise tamamını indirme, sadece kenar bandı.
+- [ ] camasir-nisi — Çamaşır makinesi nişi kaç cm olmalı? | Piko | planlanan 2026-12-14 | METİN ONAYLI
+      Makine 60 × 60 · niş genişliği 62–65 cm · derinlik 70 cm (arkada hortum/priz payı) · kurutuculu üst üste ≥ 190 cm yükseklik · önde ≥ 90 cm boşluk.
+- [ ] giyinme-odasi — Giyinme odası kaç cm olmalı? | Hasan | planlanan 2026-12-15 | METİN ONAYLI
+      Askılı dolap derinliği 60 + geçiş 90 → tek sıra ≥ 150 cm · karşılıklı iki sıra 60+90+60 = 210 cm · dar yerde bir taraf 35 cm katlı raf → 185 cm.

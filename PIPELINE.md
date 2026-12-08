@@ -9,6 +9,7 @@ Sıradaki konu: `topics.md` içinde `[ ]` ile işaretli ilk satır. Paylaşınca
 - Ses: ElevenLabs bağlayıcısı, model `eleven_v4`, `generations_count: 1`.
   - Hasan Yasin (bilgi/sakin): `tILIOdKERNNbBHVEXk7I`
   - Piko (enerjik): `TA7RCSTD5b2z14h1TDTX`
+- **Kredi harcayan üretim (ElevenLabs sesi) yalnızca kullanıcının ONAYLADIĞI metinle yapılır.** topics.md'de konu satırında "METİN ONAYLI" yazıyorsa `scripts/<slug>.txt` metnini AYNEN (kelimesi kelimesine) kullan, tek ses (generations_count: 1). Onaylı metin yoksa ses ÜRETME ve video yapma; kullanıcıya yeni metin onayı gerektiğini bildir.
 - Ses her zaman **1.3×** hızlandırılır (`atempo=1.3`).
 - Dil: Türkçe, "siz" hitabı, sayılar yazıyla (ElevenLabs doğru okusun). Metin ~70–85 kelime → 1.3× ile ~26–30 sn.
 - Yapı: Kanca (soru) → kural/formül → somut örnek → bonus ipucu → "Sizin ... kaç santim? Yorumlara yazın."
