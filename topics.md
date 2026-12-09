@@ -60,7 +60,7 @@
       Ayakkabılık derinliği 30–35 cm · oturma bankı 45 cm yükseklik · portmanto askısı yerden 160–170 cm · girişte kapı açılınca en az 90 cm boş alan. Kanca: "Eve girince ayakkabıyı ayakta mı çıkarıyorsunuz?"
 
 ## 9–15 Aralık (konular ve metinler kullanıcı tarafından 2026-12-09 onaylandı — metin scripts/<slug>.txt, AYNEN kullan)
-- [ ] renk-60-30-10 — Renk dağılımı: 60-30-10 kuralı | Piko | planlanan 2026-12-09 | METİN ONAYLI
+- [x] renk-60-30-10 — Renk dağılımı: 60-30-10 kuralı | Piko (2026-12-09, media 18158455399543677)
       %60 ana renk (duvar, halı, büyük yüzeyler) · %30 ikinci renk (koltuk, perde, mobilya) · %10 vurgu (yastık, vaz, tablo) · vurgu rengini en az 3 noktada tekrarla. Görsel: oda planı/perspektifinde renk oranı çubuğu.
 - [ ] yatak-basligi — Yatak başlığı kaç cm olmalı? | Hasan | planlanan 2026-12-10 | METİN ONAYLI
       Şilte üstünden en az 50, ideal 60–70 cm · yerden toplam 100–130 cm · genişlik ≥ yatak, iki yandan 15 cm taşabilir · komodin arkasına uzatılabilir.
