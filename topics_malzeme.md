@@ -3,3 +3,4 @@ Görseller kullanıcıdan (ChatGPT) gelir; kalıp: kit/mermer-porselen_timeline.
 
 - [x] mermer-porselen — Mermer mi, porselen mi? (tezgâh) | Hasan (2026-11-15, media 17919993036466282)
 - [x] laminat-parke — Laminat mı, lamine parke mi? (zemin) | Hasan (2026-11-16, media 18087171962650842)
+- [x] mat-parlak-seramik — Mat mı, parlak mı? (seramik) | Hasan (2026-12-09, media 18133679188855418)
