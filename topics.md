@@ -64,7 +64,7 @@
       %60 ana renk (duvar, halı, büyük yüzeyler) · %30 ikinci renk (koltuk, perde, mobilya) · %10 vurgu (yastık, vaz, tablo) · vurgu rengini en az 3 noktada tekrarla. Görsel: oda planı/perspektifinde renk oranı çubuğu.
 - [x] yatak-basligi — Yatak başlığı kaç cm olmalı? | Hasan (2026-12-10, media 18123997799470080)
       Şilte üstünden en az 50, ideal 60–70 cm · yerden toplam 100–130 cm · genişlik ≥ yatak, iki yandan 15 cm taşabilir · komodin arkasına uzatılabilir.
-- [ ] duvar-rafi — Duvar rafları kaç cm arayla asılır? | Piko | planlanan 2026-12-11 | METİN ONAYLI
+- [x] duvar-rafi — Duvar rafları kaç cm arayla asılır? | Piko | METİN ONAYLI (2026-12-11, media 18126261367987021)
       Raf arası 30–35 cm · derinlik 20–25 cm · kanepe/masa üstünde ilk raf mobilyadan ≥ 40 cm yukarı · kaydırmalı dizilim.
 - [ ] lambader — Lambader kaç cm olmalı? | Hasan | planlanan 2026-12-12 | METİN ONAYLI
       Oturunca abajurun alt kenarı omuz hizasında → yerden ~105–110 cm · koltuğun yanı ve biraz arkası · ışık omuz üstünden kitaba · 2700–3000 K.
