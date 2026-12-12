@@ -66,7 +66,7 @@
       Şilte üstünden en az 50, ideal 60–70 cm · yerden toplam 100–130 cm · genişlik ≥ yatak, iki yandan 15 cm taşabilir · komodin arkasına uzatılabilir.
 - [x] duvar-rafi — Duvar rafları kaç cm arayla asılır? | Piko | METİN ONAYLI (2026-12-11, media 18126261367987021)
       Raf arası 30–35 cm · derinlik 20–25 cm · kanepe/masa üstünde ilk raf mobilyadan ≥ 40 cm yukarı · kaydırmalı dizilim.
-- [ ] lambader — Lambader kaç cm olmalı? | Hasan | planlanan 2026-12-12 | METİN ONAYLI
+- [x] lambader — Lambader kaç cm olmalı? | Hasan | METİN ONAYLI (2026-12-12, media 18103351391210812)
       Oturunca abajurun alt kenarı omuz hizasında → yerden ~105–110 cm · koltuğun yanı ve biraz arkası · ışık omuz üstünden kitaba · 2700–3000 K.
 - [ ] asma-tavan — Asma tavan tavandan kaç cm yer? | Hasan | planlanan 2026-12-13 | METİN ONAYLI
       Gömme spot için en az 10 cm iniş · kenar ışık bandı 10–15 cm aşağı, 15–20 cm genişlik · tavan < 260 cm ise tamamını indirme, sadece kenar bandı.
