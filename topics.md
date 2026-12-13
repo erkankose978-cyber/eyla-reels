@@ -68,7 +68,7 @@
       Raf arası 30–35 cm · derinlik 20–25 cm · kanepe/masa üstünde ilk raf mobilyadan ≥ 40 cm yukarı · kaydırmalı dizilim.
 - [x] lambader — Lambader kaç cm olmalı? | Hasan | METİN ONAYLI (2026-12-12, media 18103351391210812)
       Oturunca abajurun alt kenarı omuz hizasında → yerden ~105–110 cm · koltuğun yanı ve biraz arkası · ışık omuz üstünden kitaba · 2700–3000 K.
-- [ ] asma-tavan — Asma tavan tavandan kaç cm yer? | Hasan | planlanan 2026-12-13 | METİN ONAYLI
+- [x] asma-tavan — Asma tavan tavandan kaç cm yer? | Hasan | METİN ONAYLI (2026-12-13, media 18138004354759871)
       Gömme spot için en az 10 cm iniş · kenar ışık bandı 10–15 cm aşağı, 15–20 cm genişlik · tavan < 260 cm ise tamamını indirme, sadece kenar bandı.
 - [ ] camasir-nisi — Çamaşır makinesi nişi kaç cm olmalı? | Piko | planlanan 2026-12-14 | METİN ONAYLI
       Makine 60 × 60 · niş genişliği 62–65 cm · derinlik 70 cm (arkada hortum/priz payı) · kurutuculu üst üste ≥ 190 cm yükseklik · önde ≥ 90 cm boşluk.
